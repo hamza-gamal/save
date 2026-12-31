@@ -114,7 +114,16 @@ const CODEVSAVE_I18N = {
     pastePermissionErr: "Tap the box and press Ctrl+V to paste",
     noStreams: "No downloadable streams found in this tab.",
     preparingDownload: "Preparing your file... Download will start shortly.",
-    clipboardFound: "Link in clipboard — Tap to inspect"
+    clipboardFound: "Link in clipboard — Tap to inspect",
+    resetDefaults: "Reset",
+    shortcutReserved: "This key is reserved by browser/Windows.",
+    shortcutInUse: "This shortcut is already assigned.",
+    pressAnyKey: "Press key...",
+    profile: "Profile",
+    profileSubtitle: "Manage your account details.",
+    emailLabel: "Email",
+    profileNameLabel: "Name in the app",
+    profileUpdated: "Profile updated"
   },
   ar: {
     appName: "CodevSave",
@@ -231,7 +240,16 @@ const CODEVSAVE_I18N = {
     pastePermissionErr: "اضغط داخل الخانة ثم اضغط Ctrl+V للصق",
     noStreams: "لا توجد صيغ متاحة في هذا القسم.",
     preparingDownload: "جاري تجهيز الملف... سيبدأ التحميل خلال لحظات.",
-    clipboardFound: "تم رصد رابط في الحافظة — اضغط للفحص"
+    clipboardFound: "تم رصد رابط في الحافظة — اضغط للفحص",
+    resetDefaults: "استعادة الافتراضي",
+    shortcutReserved: "هذا الاختصار محجوز للمتصفح أو ويندوز.",
+    shortcutInUse: "هذا الاختصار مستخدم بالفعل.",
+    pressAnyKey: "اضغط مفتاحاً...",
+    profile: "الملف الشخصي",
+    profileSubtitle: "إدارة بيانات حسابك داخل CodevSave.",
+    emailLabel: "البريد الإلكتروني",
+    profileNameLabel: "الاسم في التطبيق",
+    profileUpdated: "تم تحديث الملف الشخصي"
   }
 };
 
@@ -258,6 +276,9 @@ class CodevSaveApp {
       clipboardDetect: true,
       apiBase: ""
     });
+    this.customShortcuts = this.loadShortcuts();
+    this.recordingShortcutAction = null;
+    this._shortcutCaptureTimer = null;
 
     this.activeInspection = null;
     this.activeFormatTab = "video";
@@ -276,6 +297,7 @@ class CodevSaveApp {
     this.bindEvents();
     this.applyLanguage(this.currentLanguage, false);
     this.applyTheme(this.currentTheme, false);
+    this.renderShortcutUI();
 
     if (localStorage.getItem("codevsave_sidebar_collapsed") === "true" && window.innerWidth > 730) {
       document.body.classList.add("sidebar-collapsed");
@@ -540,6 +562,17 @@ class CodevSaveApp {
     this.settingApiBase = document.getElementById("settingApiBase");
     this.testBackendBtn = document.getElementById("testBackendBtn");
     this.backendTestStatus = document.getElementById("backendTestStatus");
+    this.resetShortcutsBtn = document.getElementById("resetShortcutsBtn");
+
+    this.profileModal = document.getElementById("profileModal");
+    this.profileModalCloseBtn = document.getElementById("profileModalCloseBtn");
+    this.profileModalAvatar = document.getElementById("profileModalAvatar");
+    this.profileModalDisplayName = document.getElementById("profileModalDisplayName");
+    this.profileModalSyncStatus = document.getElementById("profileModalSyncStatus");
+    this.profileModalEmail = document.getElementById("profileModalEmail");
+    this.profileNameInput = document.getElementById("profileNameInput");
+    this.cancelProfileNameBtn = document.getElementById("cancelProfileNameBtn");
+    this.saveProfileNameBtn = document.getElementById("saveProfileNameBtn");
 
     this.folderModal = document.getElementById("folderModal");
     this.folderModalTitle = document.getElementById("folderModalTitle");
@@ -770,8 +803,49 @@ class CodevSaveApp {
     });
 
     this.backendStatusBtn?.addEventListener("click", () => this.openSettings(true));
-    this.settingsCloseBtn?.addEventListener("click", () => this.settingsModal.classList.remove("active"));
-    this.settingsModal?.addEventListener("click", e => { if (e.target === this.settingsModal) this.settingsModal.classList.remove("active"); });
+    this.settingsCloseBtn?.addEventListener("click", () => {
+      this.recordingShortcutAction = null;
+      this.renderShortcutUI();
+      this.settingsModal.classList.remove("active");
+    });
+    this.settingsModal?.addEventListener("click", e => {
+      if (e.target === this.settingsModal) {
+        this.recordingShortcutAction = null;
+        this.renderShortcutUI();
+        this.settingsModal.classList.remove("active");
+      }
+    });
+    document.querySelectorAll(".shortcut-recorder-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.shortcutAction;
+        clearTimeout(this._shortcutCaptureTimer);
+        if (this.recordingShortcutAction === action) {
+          this.recordingShortcutAction = null;
+          this.renderShortcutUI();
+          return;
+        }
+        this.recordingShortcutAction = action;
+        this.renderShortcutUI();
+        btn.textContent = this.t("pressAnyKey");
+        this._shortcutCaptureTimer = setTimeout(() => {
+          this.recordingShortcutAction = null;
+          this.renderShortcutUI();
+        }, 2800);
+      });
+    });
+    this.resetShortcutsBtn?.addEventListener("click", () => {
+      this.customShortcuts = this.getDefaultShortcuts();
+      this.recordingShortcutAction = null;
+      this.saveShortcuts();
+      this.renderShortcutUI();
+    });
+
+    this.profileModalCloseBtn?.addEventListener("click", () => this.profileModal?.classList.remove("active"));
+    this.cancelProfileNameBtn?.addEventListener("click", () => this.profileModal?.classList.remove("active"));
+    this.profileModal?.addEventListener("click", e => {
+      if (e.target === this.profileModal) this.profileModal.classList.remove("active");
+    });
+    this.saveProfileNameBtn?.addEventListener("click", () => this.saveProfileDisplayName());
     this.settingsLangBtn?.addEventListener("click", () => this.applyLanguage(this.currentLanguage === "en" ? "ar" : "en", true));
     this.settingsThemeBtn?.addEventListener("click", () => this.applyTheme(this.currentTheme === "dark" ? "light" : "dark", true));
     this.settingQualityBtn?.addEventListener("click", e => {
@@ -855,11 +929,10 @@ class CodevSaveApp {
     this.authBtn?.addEventListener("click", onAvatarClick);
     this.railAuthBtn?.addEventListener("click", onAvatarClick);
     this.dropdownUserInfo?.addEventListener("click", () => {
+      this.userProfileDropdown.style.display = "none";
       if (this.currentUser) {
-        this.userProfileDropdown.style.display = "none";
-        this.openSettings();
+        this.openProfileModal();
       } else {
-        this.userProfileDropdown.style.display = "none";
         this.openAuthModal();
       }
     });
@@ -954,37 +1027,71 @@ class CodevSaveApp {
     });
 
     window.addEventListener("keydown", e => {
+      if (this.recordingShortcutAction) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === "Escape") {
+          this.recordingShortcutAction = null;
+          clearTimeout(this._shortcutCaptureTimer);
+          this.renderShortcutUI();
+          return;
+        }
+        const combo = this.normalizeShortcutFromEvent(e);
+        if (!combo) return;
+        if (this.isReservedSystemShortcut(combo, e)) {
+          this.showToast(this.t("shortcutReserved"));
+          return;
+        }
+        const conflict = Object.entries(this.customShortcuts).find(([act, keyVal]) => act !== this.recordingShortcutAction && keyVal === combo);
+        if (conflict) {
+          this.showToast(this.t("shortcutInUse"));
+          return;
+        }
+        this.customShortcuts[this.recordingShortcutAction] = combo;
+        this.recordingShortcutAction = null;
+        clearTimeout(this._shortcutCaptureTimer);
+        this.saveShortcuts();
+        this.renderShortcutUI();
+        return;
+      }
+
       const typing = e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
       if (e.key === "Escape") {
         this.closeSearch(false);
         this.settingsModal?.classList.remove("active");
+        this.profileModal?.classList.remove("active");
         this.folderModal?.classList.remove("active");
         this.closeAuthModal();
         this.closeContextMenu();
         if (this.railPopover) this.railPopover.hidden = true;
         return;
       }
-      if ((e.ctrlKey || e.metaKey) && e.code === "Period") {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === "Period" || e.key === ".")) {
         e.preventDefault();
         focusAndPaste();
         return;
       }
-      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "." || e.code === "Period")) {
+      const combo = this.normalizeShortcutFromEvent(e);
+      if (!combo) return;
+      const hasModifier = combo.includes("+");
+      if (typing && !hasModifier) return;
+
+      if (combo === this.customShortcuts.newLink || (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === ".")) {
         e.preventDefault();
         focusAndPaste();
         return;
       }
-      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "/" || e.code === "Slash")) {
+      if (combo === this.customShortcuts.search) {
         e.preventDefault();
         this.openSearch();
         return;
       }
-      if (e.altKey && !e.ctrlKey && e.code === "KeyL") {
+      if (combo === this.customShortcuts.language) {
         e.preventDefault();
         this.applyLanguage(this.currentLanguage === "en" ? "ar" : "en", true);
         return;
       }
-      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "," || e.code === "Comma")) {
+      if (combo === this.customShortcuts.settings) {
         e.preventDefault();
         if (this.settingsModal.classList.contains("active")) this.settingsModal.classList.remove("active");
         else this.openSettings();
@@ -2172,8 +2279,146 @@ class CodevSaveApp {
     });
   }
 
+  getDefaultShortcuts() {
+    return { newLink: ".", search: "/", settings: ",", language: "alt+l" };
+  }
+
+  migrateLegacyShortcutKey(combo) {
+    if (!combo || typeof combo !== "string") return "";
+    const arMap = {
+      "ض": "q", "ص": "w", "ث": "e", "ق": "r", "ف": "t", "غ": "y", "ع": "u", "ه": "i", "خ": "o", "ح": "p",
+      "ج": "[", "د": "]", "ش": "a", "س": "s", "ي": "d", "ب": "f", "ل": "g", "ا": "h", "ت": "j", "ن": "k",
+      "م": "l", "ك": ";", "ط": "'", "ئ": "z", "ء": "x", "ؤ": "c", "ر": "v", "لا": "b", "ى": "n", "ة": "m",
+      "و": ",", "ز": ".", "ظ": "/", "ذ": "`"
+    };
+    return combo.split("+").map(p => arMap[p] || p).join("+");
+  }
+
+  codeToShortcutKey(code) {
+    if (!code) return null;
+    if (/^Key([A-Z])$/.test(code)) return code.slice(3).toLowerCase();
+    if (/^Digit([0-9])$/.test(code)) return code.slice(5);
+    if (/^Numpad([0-9])$/.test(code)) return code.slice(6);
+    const codeMap = {
+      Period: ".", NumpadDecimal: ".", Comma: ",", Slash: "/", NumpadDivide: "/",
+      Backslash: "\\", BracketLeft: "[", BracketRight: "]", Backquote: "`",
+      Minus: "-", NumpadSubtract: "-", Equal: "=", Semicolon: ";", Quote: "'", Space: "Space"
+    };
+    return codeMap[code] || null;
+  }
+
+  loadShortcuts() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("codevsave_shortcuts") || "null");
+      const merged = { ...this.getDefaultShortcuts(), ...(saved && typeof saved === "object" ? saved : {}) };
+      Object.keys(merged).forEach(k => {
+        merged[k] = this.migrateLegacyShortcutKey(merged[k]) || this.getDefaultShortcuts()[k];
+      });
+      return merged;
+    } catch {
+      return this.getDefaultShortcuts();
+    }
+  }
+
+  saveShortcuts() {
+    try {
+      localStorage.setItem("codevsave_shortcuts", JSON.stringify(this.customShortcuts));
+    } catch {}
+    this.syncCloudSettings();
+  }
+
+  formatShortcutLabel(combo) {
+    if (!combo) return ".";
+    return combo.split("+").map(p => (p.length === 1 ? p.toUpperCase() : p[0].toUpperCase() + p.slice(1))).join(" + ");
+  }
+
+  renderShortcutUI() {
+    document.querySelectorAll(".shortcut-recorder-btn").forEach(btn => {
+      const act = btn.dataset.shortcutAction;
+      const val = this.customShortcuts[act] || this.getDefaultShortcuts()[act];
+      btn.textContent = this.formatShortcutLabel(val);
+      btn.classList.toggle("is-recording", this.recordingShortcutAction === act);
+    });
+    const newHint = this.formatShortcutLabel(this.customShortcuts?.newLink || ".");
+    const tipText = `${this.t("newSave")} (${newHint})`;
+    this.newLinkBtn?.setAttribute("data-tooltip", tipText);
+    this.railNewLinkBtn?.setAttribute("data-tooltip", tipText);
+  }
+
+  normalizeShortcutFromEvent(e) {
+    const rawKey = e.key;
+    if (["Control", "Shift", "Alt", "Meta", "CapsLock", "NumLock"].includes(rawKey)) return null;
+    const fromCode = this.codeToShortcutKey(e.code);
+    const migratedRaw = this.migrateLegacyShortcutKey(rawKey === " " ? "Space" : (rawKey?.length === 1 ? rawKey.toLowerCase() : rawKey));
+    const lower = fromCode || migratedRaw;
+    if (!lower) return null;
+    const parts = [];
+    if (e.ctrlKey || e.metaKey) parts.push("ctrl");
+    if (e.altKey) parts.push("alt");
+    if (e.shiftKey && (lower.length > 1 || e.ctrlKey || e.altKey)) parts.push("shift");
+    parts.push(lower);
+    return parts.join("+");
+  }
+
+  isReservedSystemShortcut(combo, e) {
+    if (!combo) return true;
+    const key = (e.key || "").toLowerCase();
+    if (e.metaKey) return true;
+    if (/^f([1-9]|1[0-2])$/.test(key)) return true;
+    if (["escape", "tab", "enter", "backspace", "delete", " "].includes(key) && !e.ctrlKey && !e.altKey) return true;
+    const blocked = new Set([
+      "ctrl+c", "ctrl+v", "ctrl+x", "ctrl+z", "ctrl+y", "ctrl+a", "ctrl+s",
+      "ctrl+r", "ctrl+w", "ctrl+t", "ctrl+n", "ctrl+f", "ctrl+p", "ctrl+l",
+      "ctrl+h", "ctrl+j", "alt+tab", "alt+f4"
+    ]);
+    return blocked.has(combo.toLowerCase());
+  }
+
+  openProfileModal() {
+    if (!this.profileModal) return;
+    const user = this.currentUser;
+    const name = user?.displayName || user?.email?.split("@")[0] || this.t("guestTitle");
+    if (this.profileModalDisplayName) this.profileModalDisplayName.textContent = name;
+    if (this.profileModalEmail) this.profileModalEmail.value = user?.email || "";
+    if (this.profileNameInput) this.profileNameInput.value = user?.displayName || name;
+    if (this.profileModalSyncStatus) this.profileModalSyncStatus.textContent = user ? this.t("syncedCloud") : this.t("localOnly");
+    if (this.profileModalAvatar) {
+      this.profileModalAvatar.innerHTML = user?.photoURL
+        ? `<img src="${this.escapeHtml(user.photoURL)}" alt="" />`
+        : `<span>${this.escapeHtml(name.charAt(0).toUpperCase())}</span>`;
+    }
+    this.profileModal.classList.add("active");
+    setTimeout(() => {
+      this.profileNameInput?.focus();
+      this.profileNameInput?.select();
+    }, 80);
+  }
+
+  async saveProfileDisplayName() {
+    const nextName = (this.profileNameInput?.value || "").trim();
+    if (!nextName || !this.currentUser) {
+      this.profileModal?.classList.remove("active");
+      return;
+    }
+    try {
+      const fbUser = window.firebase?.auth?.().currentUser;
+      if (fbUser?.updateProfile) {
+        await fbUser.updateProfile({ displayName: nextName });
+      }
+      this.currentUser = fbUser || { ...this.currentUser, displayName: nextName };
+      if (this.authName) this.authName.textContent = nextName;
+      if (this.dropdownUserName) this.dropdownUserName.textContent = nextName;
+      if (this.profileModalDisplayName) this.profileModalDisplayName.textContent = nextName;
+      this.rememberAccount({ uid: this.currentUser.uid, name: nextName, email: this.currentUser.email || "", photoURL: this.currentUser.photoURL || "" });
+      this.updateHeroGreeting();
+      this.showToast(this.t("profileUpdated"));
+    } catch {}
+    this.profileModal?.classList.remove("active");
+  }
+
   openSettings(focusServer = false) {
     this.renderSettingsQualityMenu();
+    this.renderShortcutUI();
     if (this.settingAutoSave) this.settingAutoSave.checked = Boolean(this.prefs.autoSave);
     if (this.settingClipboardDetect) this.settingClipboardDetect.checked = Boolean(this.prefs.clipboardDetect);
     if (this.settingApiBase) this.settingApiBase.value = this.prefs.apiBase || "";
@@ -2247,6 +2492,7 @@ class CodevSaveApp {
     this.renderSettingsQualityMenu();
     this.updateHeroGreeting();
     this.renderCounts();
+    this.renderShortcutUI();
     this.renderLibraryFolderMenu();
     this.renderLibraryPlatformMenu();
     this._updateSidebarResizeHandle?.();
@@ -2463,6 +2709,11 @@ class CodevSaveApp {
       this.prefs = { ...this.prefs, ...settings.prefs };
       this.saveLocalJson("codevsave_prefs", this.prefs);
     }
+    if (settings.shortcuts && typeof settings.shortcuts === "object") {
+      this.customShortcuts = { ...this.getDefaultShortcuts(), ...settings.shortcuts };
+      this.saveLocalJson("codevsave_shortcuts", this.customShortcuts);
+      this.renderShortcutUI();
+    }
     this.renderAll();
   }
 
@@ -2479,7 +2730,8 @@ class CodevSaveApp {
       language: this.currentLanguage,
       theme: this.currentTheme,
       collections: this.collections,
-      prefs: this.prefs
+      prefs: this.prefs,
+      shortcuts: this.customShortcuts
     }).catch(() => {});
   }
 

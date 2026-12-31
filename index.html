@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=14" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=15" sizes="any" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#09090b" />
   <title>CodevSave — Save videos, audio &amp; media cleanly</title>
@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=15" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -526,24 +526,67 @@
         </section>
 
         <section class="settings-group">
-          <h3 data-i18n="settingsShortcuts">Keyboard Shortcuts</h3>
+          <div class="settings-group-header">
+            <h3 data-i18n="settingsShortcuts">Keyboard Shortcuts</h3>
+            <button type="button" class="btn-link-reset" id="resetShortcutsBtn" data-i18n="resetDefaults">Reset</button>
+          </div>
           <div class="settings-shortcuts-list">
             <div class="settings-shortcut-row">
               <span data-i18n="newSave">New Save</span>
-              <kbd class="shortcut-key-pill">.</kbd>
+              <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="newLink" title="Click and press a key">.</button>
             </div>
             <div class="settings-shortcut-row">
               <span data-i18n="searchSaves">Search saved links</span>
-              <kbd class="shortcut-key-pill">/</kbd>
+              <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="search" title="Click and press a key">/</button>
             </div>
             <div class="settings-shortcut-row">
               <span data-i18n="settings">Open Settings</span>
-              <kbd class="shortcut-key-pill">,</kbd>
+              <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="settings" title="Click and press a key">,</button>
             </div>
             <div class="settings-shortcut-row">
               <span data-i18n="language">Switch Language</span>
-              <kbd class="shortcut-key-pill">Alt + L</kbd>
+              <button type="button" class="shortcut-key-pill shortcut-recorder-btn" data-shortcut-action="language" title="Click and press a key">Alt + L</button>
             </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card settings-modal-card profile-modal-card">
+      <div class="settings-modal-header">
+        <div>
+          <h2 id="profileModalTitle" data-i18n="profile">Profile</h2>
+          <p id="profileModalSubtitle" data-i18n="profileSubtitle">Manage your account details.</p>
+        </div>
+        <button type="button" class="icon-btn" id="profileModalCloseBtn" aria-label="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="settings-content">
+        <section class="settings-group">
+          <div class="profile-modal-avatar-row">
+            <div class="profile-modal-avatar" id="profileModalAvatar"><i class="fa-solid fa-user"></i></div>
+            <div class="profile-modal-avatar-meta">
+              <strong id="profileModalDisplayName">Hamza Gamal</strong>
+              <span class="profile-sync-tag" id="profileModalSyncStatus" data-i18n="syncedCloud">Synced across devices</span>
+            </div>
+          </div>
+        </section>
+        <section class="settings-group">
+          <div class="profile-field-group">
+            <label for="profileModalEmail" data-i18n="emailLabel">Email</label>
+            <input id="profileModalEmail" type="text" class="profile-modal-input" readonly />
+          </div>
+          <div class="profile-field-group">
+            <label for="profileNameInput" data-i18n="profileNameLabel">Name in the app</label>
+            <input id="profileNameInput" type="text" class="profile-modal-input" maxlength="60" autocomplete="name" />
+          </div>
+          <div class="profile-modal-actions">
+            <button type="button" class="btn btn-secondary" id="cancelProfileNameBtn" data-i18n="cancel">Cancel</button>
+            <button type="button" class="btn btn-primary" id="saveProfileNameBtn" data-i18n="save">Save</button>
           </div>
         </section>
       </div>
@@ -633,6 +676,6 @@
   <!-- Floating Toast + Undo Bar -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="script.js?v=14"></script>
+  <script src="script.js?v=15"></script>
 </body>
 </html>

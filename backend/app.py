@@ -346,11 +346,15 @@ def cache_preview_entry(page_url: str, info: dict[str, Any], ydl: Any = None) ->
             continue
         if proto not in ("https", "http") or "m3u8" in proto:
             continue
+        fmt_id = (f.get("format_id") or "").lower()
+        fmt_note = (f.get("format_note") or "").lower()
+        is_watermarked = ("watermark" in fmt_note) or ("watermark" in fmt_id) or (fmt_id == "download")
         has_audio = bool(f.get("acodec") and f.get("acodec") != "none")
         is_h264 = ("avc" in vcodec.lower()) or ("h264" in vcodec.lower())
         is_dash = "dash" in (f.get("container") or "").lower() or bool(f.get("fragments"))
         score = (
-            (30 if not is_dash else 0)
+            (300 if not is_watermarked else -500)
+            + (30 if not is_dash else 0)
             + (20 if has_audio else 0)
             + (15 if ext == "mp4" else 0)
             + (10 if is_h264 else 0)
