@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -125,9 +125,12 @@
           </button>
         </div>
 
-        <div class="nav-section categories-section">
+        <div class="nav-section categories-section" id="collectionsSection">
           <div class="nav-label-row">
-            <span class="nav-label" data-i18n="collections">Collections</span>
+            <button type="button" class="nav-collapse-btn" id="collectionsCollapseBtn" aria-expanded="true">
+              <span class="nav-label" data-i18n="collections">Collections</span>
+              <i class="fa-solid fa-chevron-down nav-collapse-chevron" aria-hidden="true"></i>
+            </button>
             <button type="button" class="nav-inline-add-btn" id="inlineAddCatBtn" title="Add Collection" aria-label="Add Collection">
               <i class="fa-solid fa-plus" aria-hidden="true"></i>
             </button>
@@ -135,8 +138,13 @@
           <div class="categories-list" id="categoriesNav"></div>
         </div>
 
-        <div class="nav-section recent-section">
-          <div class="nav-label" data-i18n="recentSaves">Recent</div>
+        <div class="nav-section recent-section" id="recentSection">
+          <div class="nav-label-row">
+            <button type="button" class="nav-collapse-btn" id="recentCollapseBtn" aria-expanded="true">
+              <span class="nav-label" data-i18n="recentSaves">Recent</span>
+              <i class="fa-solid fa-chevron-down nav-collapse-chevron" aria-hidden="true"></i>
+            </button>
+          </div>
           <div class="recent-notes-list" id="recentNav"></div>
         </div>
       </nav>
@@ -358,7 +366,7 @@
           </div>
         </section>
 
-        <!-- Saved Library & History Grid -->
+        <!-- Dedicated Library & History Full View (/library) -->
         <section class="library-section" id="librarySection">
           <div class="view-header">
             <div>
@@ -366,7 +374,14 @@
               <p class="view-subtitle" id="currentViewSubtitle" data-i18n="allSavesSubtitle">Your saved media links and download history</p>
             </div>
             <div class="view-header-actions">
-              <button type="button" class="btn btn-secondary btn-sm open-full-library-btn" id="openFullLibBtn" data-i18n="openFullLibrary">Open Full Library</button>
+              <div class="library-inline-search">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" id="libraryInlineSearch" placeholder="Filter library..." data-i18n-placeholder="filterLibrary" autocomplete="off" />
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="libraryImportFileBtn" data-i18n-title="importFile" title="Import local media">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span data-i18n="importMedia">Add File</span>
+              </button>
               <div class="type-filter-pills" id="typeFilterPills">
                 <button type="button" class="type-pill active" data-type="all" data-i18n="typeAll">All</button>
                 <button type="button" class="type-pill" data-type="video" data-i18n="typeVideo">Video</button>
@@ -602,6 +617,6 @@
   <!-- Floating Toast + Undo Bar -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

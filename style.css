@@ -82,11 +82,12 @@ html[dir="rtl"] body { font-family: var(--font-ar); }
 
 /* Pure Black Official CODEV Splash Screen */
 body.splash-active { overflow: hidden !important; }
+body.splash-active .app-layout { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 .app-splash {
   position: fixed;
   inset: 0;
-  z-index: 999999;
-  background: #000000;
+  z-index: 2147483647;
+  background: #000000 !important;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -314,7 +315,32 @@ body[data-theme="light"] .sidebar-action .new-link-action:hover {
   font-size: 0.75rem;
   cursor: pointer;
 }
-.nav-inline-add-btn:hover { background: var(--card-hover); color: var(--text-main); }
+.nav-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-subtle);
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.nav-collapse-btn:hover { color: var(--text-main); }
+.nav-collapse-chevron {
+  font-size: 0.62rem;
+  transition: transform 0.16s ease;
+}
+.nav-section.is-collapsed .nav-collapse-chevron {
+  transform: rotate(-90deg);
+}
+html[dir="rtl"] .nav-section.is-collapsed .nav-collapse-chevron {
+  transform: rotate(90deg);
+}
+.nav-section.is-collapsed .categories-list,
+.nav-section.is-collapsed .recent-notes-list {
+  display: none !important;
+}
 
 .nav-item {
   width: 100%;
@@ -1034,11 +1060,31 @@ body[data-theme="light"] .settings-select { background: #ffffff; }
   pointer-events: none;
 }
 
-/* Dedicated Library Route View */
+/* Dedicated Library Route View vs Clean Focused Home Inspector */
+body:not(.view-library) #librarySection { display: none !important; }
+body:not(.view-library) #inspectorStage { margin-block: auto; }
 body.view-library #inspectorStage { display: none !important; }
-body.view-library .open-full-library-btn { display: none !important; }
 .sidebar-action { display: flex; flex-direction: column; gap: 3px; }
 .library-side-btn.active { background: var(--card-hover); color: #fff; font-weight: 600; }
+.library-inline-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-color);
+  background: var(--card-elevated);
+  color: var(--text-muted);
+}
+.library-inline-search input {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.8rem;
+  width: 155px;
+}
 .url-suggest-dropdown[hidden] { display: none !important; }
 .url-suggest-dropdown {
   position: absolute;

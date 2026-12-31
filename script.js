@@ -3,6 +3,9 @@ const CODEVSAVE_I18N = {
     appName: "CodevSave",
     guestTitle: "Guest Session",
     openFullLibrary: "Open Full Library",
+    filterLibrary: "Filter library...",
+    importMedia: "Add File",
+    serverOfflineHint: "Cannot reach backend server — start local server or set API URL in Settings.",
     dropHereHint: "Drop link or media file here",
     droppedLocalSaved: "Media file saved to your Library!",
     newSave: "New Save",
@@ -97,6 +100,9 @@ const CODEVSAVE_I18N = {
     appName: "CodevSave",
     guestTitle: "وضع الضيف",
     openFullLibrary: "فتح المكتبة كاملة",
+    filterLibrary: "تصفية المكتبة...",
+    importMedia: "إضافة ملف",
+    serverOfflineHint: "تعذر الاتصال بالسيرفر — شغّل السيرفر المحلي أو تأكد من الرابط بالإعدادات.",
     dropHereHint: "أفلت الرابط أو ملف الميديا هنا",
     droppedLocalSaved: "تم حفظ الملف داخل مكتبتك!",
     newSave: "رابط جديد",
@@ -194,6 +200,9 @@ class CodevSaveApp {
     this.items = this.loadLocalJson("codevsave_items", []);
     this.collections = this.loadLocalJson("codevsave_collections", ["General", "Reels", "Music", "Quran", "Others"]);
     this._previewUrlCache = new Map();
+    this.toastQueue = [];
+    this.maxVisibleToasts = 3;
+    this._recentToastMap = new Map();
     this.currentFilter = localStorage.getItem("codevsave_filter") || "all";
     this.viewMode = localStorage.getItem("codevsave_view") || "home";
     this.typeFilter = "all";
@@ -339,6 +348,10 @@ class CodevSaveApp {
     this.countStarred = document.getElementById("countStarred");
     this.countPinned = document.getElementById("countPinned");
     this.categoriesNav = document.getElementById("categoriesNav");
+    this.collectionsSection = document.getElementById("collectionsSection");
+    this.collectionsCollapseBtn = document.getElementById("collectionsCollapseBtn");
+    this.recentSection = document.getElementById("recentSection");
+    this.recentCollapseBtn = document.getElementById("recentCollapseBtn");
     this.inlineAddCatBtn = document.getElementById("inlineAddCatBtn");
     this.recentNav = document.getElementById("recentNav");
 
@@ -391,6 +404,8 @@ class CodevSaveApp {
     this.currentViewSubtitle = document.getElementById("currentViewSubtitle");
     this.typeFilterPills = document.getElementById("typeFilterPills");
     this.toggleSelectBtn = document.getElementById("toggleSelectBtn");
+    this.libraryInlineSearch = document.getElementById("libraryInlineSearch");
+    this.libraryImportFileBtn = document.getElementById("libraryImportFileBtn");
     this.bulkSelectBar = document.getElementById("bulkSelectBar");
     this.bulkCount = document.getElementById("bulkCount");
     this.bulkSelectAllBtn = document.getElementById("bulkSelectAllBtn");
@@ -482,6 +497,31 @@ class CodevSaveApp {
     this.navStarredBtn?.addEventListener("click", () => this.setView("library", "starred"));
     this.navPinnedBtn?.addEventListener("click", () => this.setView("library", "pinned"));
     this.railAllBtn?.addEventListener("click", () => this.setView("library", "all"));
+
+    const applyCollapse = (secEl, btnEl, key, initialVal) => {
+      if (!secEl || !btnEl) return;
+      const isCol = localStorage.getItem(key) === "true" || initialVal;
+      secEl.classList.toggle("is-collapsed", isCol);
+      btnEl.setAttribute("aria-expanded", String(!isCol));
+      btnEl.addEventListener("click", () => {
+        const next = !secEl.classList.contains("is-collapsed");
+        secEl.classList.toggle("is-collapsed", next);
+        btnEl.setAttribute("aria-expanded", String(!next));
+        localStorage.setItem(key, String(next));
+      });
+    };
+    applyCollapse(this.collectionsSection, this.collectionsCollapseBtn, "codevsave_col_collapsed", false);
+    applyCollapse(this.recentSection, this.recentCollapseBtn, "codevsave_rec_collapsed", false);
+
+    this.libraryInlineSearch?.addEventListener("input", e => {
+      this.searchQuery = e.target.value.trim().toLowerCase();
+      this.renderGrid();
+    });
+    this.libraryImportFileBtn?.addEventListener("click", () => this.localFileDropInput?.click());
+    this.localFileDropInput?.addEventListener("change", e => {
+      Array.from(e.target.files || []).forEach(f => this.importDroppedLocalFile(f));
+      e.target.value = "";
+    });
 
     window.addEventListener("popstate", () => this.applyInitialRoute());
     this.initDragDropZone();
@@ -956,7 +996,9 @@ class CodevSaveApp {
       }
       this.renderResultCard(data);
     } catch (err) {
-      this.showToast(err?.message || "Could not inspect this URL");
+      const raw = err?.message || "";
+      const friendly = /failed to fetch|network|abort/i.test(raw) ? this.t("serverOfflineHint") : (raw || this.t("serverOfflineHint"));
+      this.showToast(friendly);
     } finally {
       this.inspectBtn.disabled = false;
       this.inspectBtn.innerHTML = origBtnHtml;
@@ -1856,13 +1898,32 @@ class CodevSaveApp {
   }
 
   showToast(message, opts = {}) {
-    if (!this.toastContainer) return;
+    if (!this.toastContainer || !message) return;
+    const now = Date.now();
+    const lastSeen = this._recentToastMap.get(message) || 0;
+    if (!opts.undo && !opts._fromQueue && now - lastSeen < 1800) return;
+    this._recentToastMap.set(message, now);
+
+    if (this.toastContainer.children.length >= this.maxVisibleToasts) {
+      if (this.toastQueue.length < 12) this.toastQueue.push({ message, opts });
+      return;
+    }
+
     const duration = opts.duration || 3600;
     const toast = document.createElement("div");
     toast.className = "toast";
     const textSpan = document.createElement("span");
     textSpan.textContent = message;
     toast.appendChild(textSpan);
+
+    const dismissToast = () => {
+      if (!toast.isConnected) return;
+      toast.remove();
+      if (this.toastQueue.length > 0) {
+        const next = this.toastQueue.shift();
+        if (next) this.showToast(next.message, { ...next.opts, _fromQueue: true });
+      }
+    };
 
     if (typeof opts.undo === "function") {
       const btn = document.createElement("button");
@@ -1871,7 +1932,7 @@ class CodevSaveApp {
       btn.textContent = this.t("undo");
       btn.addEventListener("click", () => {
         opts.undo();
-        toast.remove();
+        dismissToast();
       });
       toast.appendChild(btn);
     }
@@ -1887,7 +1948,7 @@ class CodevSaveApp {
     const startTimer = () => {
       startedAt = Date.now();
       bar.style.animationPlayState = "running";
-      timerId = setTimeout(() => toast.remove(), remaining);
+      timerId = setTimeout(dismissToast, remaining);
     };
     const pauseTimer = () => {
       clearTimeout(timerId);

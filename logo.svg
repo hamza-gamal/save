@@ -1,35 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
-    <linearGradient id="csV2Bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#141419"/>
-      <stop offset="100%" stop-color="#050507"/>
+    <linearGradient id="csV3Bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111116"/>
+      <stop offset="100%" stop-color="#000000"/>
     </linearGradient>
-    <linearGradient id="csV2Red" x1="10%" y1="0%" x2="90%" y2="100%">
+    <linearGradient id="csV3Bookmark" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#fb7185"/>
-      <stop offset="50%" stop-color="#e11d48"/>
+      <stop offset="45%" stop-color="#e11d48"/>
       <stop offset="100%" stop-color="#9f1239"/>
     </linearGradient>
-    <linearGradient id="csV2White" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#d4d4d8"/>
+    <linearGradient id="csV3Inner" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1b1b24"/>
+      <stop offset="100%" stop-color="#09090d"/>
     </linearGradient>
-    <filter id="csV2Glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#e11d48" flood-opacity="0.42"/>
+    <filter id="csV3Glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#e11d48" flood-opacity="0.45"/>
     </filter>
   </defs>
 
-  <!-- Crisp Matte Black Squircle -->
-  <rect width="512" height="512" rx="124" fill="url(#csV2Bg)"/>
-  <rect width="506" height="506" x="3" y="3" rx="121" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="3"/>
+  <!-- Pure Black Rounded App Base -->
+  <rect width="512" height="512" rx="120" fill="url(#csV3Bg)"/>
+  <rect width="504" height="504" x="4" y="4" rx="116" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
 
-  <!-- Bold Full-Scale Save-Vault Chevron + Kinetic Media Arrow -->
-  <g filter="url(#csV2Glow)">
-    <!-- Massive Bold Crimson Lower Vault Shield V-Cradle -->
-    <path d="M74 236 L124 198 L256 324 L388 198 L438 236 L278 394 C266 406, 246 406, 234 394 Z" fill="url(#csV2Red)"/>
-    <!-- Bottom Vault Base Bar -->
-    <rect x="134" y="410" width="244" height="28" rx="14" fill="url(#csV2Red)" opacity="0.92"/>
-
-    <!-- Bold Crisp Top Silver-White Kinetic Save Spear -->
-    <path d="M224 72 C224 58.745 234.745 48 248 48 L264 48 C277.255 48 288 58.745 288 72 L288 182 L338 140 C349 131 366 139 366 154 L366 168 L268 256 C261 262 251 262 244 256 L146 168 L146 154 C146 139 163 131 174 140 L224 182 Z" fill="url(#csV2White)"/>
+  <!-- Bold Edge-to-Edge Bookmark Ribbon Frame -->
+  <g filter="url(#csV3Glow)">
+    <path d="M112 56 H400 C422 56 440 74 440 96 V440 C440 454 424 462 412 454 L256 352 L100 454 C88 462 72 454 72 440 V96 C72 74 90 56 112 56 Z" fill="url(#csV3Bookmark)"/>
+    <!-- Crisp Dark Inner Vault Cutout -->
+    <path d="M132 92 H380 C394 92 404 102 404 116 V392 L256 296 L108 392 V116 C108 102 118 92 132 92 Z" fill="url(#csV3Inner)"/>
+    <!-- Crisp Bold White Media-Save Arrow Inside Bookmark -->
+    <path d="M236 140 C236 129 245 120 256 120 C267 120 276 129 276 140 V218 L314 182 C322 174 335 174 343 182 C351 190 351 203 343 211 L270 280 C262 287 250 287 242 280 L169 211 C161 203 161 190 169 182 C177 174 190 174 198 182 L236 218 Z" fill="#ffffff"/>
   </g>
 </svg>
