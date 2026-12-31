@@ -528,8 +528,13 @@ class CodevSaveApp {
     this.settingsModal = document.getElementById("settingsModal");
     this.settingsCloseBtn = document.getElementById("settingsCloseBtn");
     this.settingsLangBtn = document.getElementById("settingsLangBtn");
+    this.currentLangLabel = document.getElementById("currentLangLabel");
     this.settingsThemeBtn = document.getElementById("settingsThemeBtn");
-    this.settingDefaultQuality = document.getElementById("settingDefaultQuality");
+    this.settingsThemeIcon = document.getElementById("settingsThemeIcon");
+    this.settingQualityDropdown = document.getElementById("settingQualityDropdown");
+    this.settingQualityBtn = document.getElementById("settingQualityBtn");
+    this.settingQualityLabel = document.getElementById("settingQualityLabel");
+    this.settingQualityMenu = document.getElementById("settingQualityMenu");
     this.settingAutoSave = document.getElementById("settingAutoSave");
     this.settingClipboardDetect = document.getElementById("settingClipboardDetect");
     this.settingApiBase = document.getElementById("settingApiBase");
@@ -769,11 +774,12 @@ class CodevSaveApp {
     this.settingsModal?.addEventListener("click", e => { if (e.target === this.settingsModal) this.settingsModal.classList.remove("active"); });
     this.settingsLangBtn?.addEventListener("click", () => this.applyLanguage(this.currentLanguage === "en" ? "ar" : "en", true));
     this.settingsThemeBtn?.addEventListener("click", () => this.applyTheme(this.currentTheme === "dark" ? "light" : "dark", true));
-    this.settingDefaultQuality?.addEventListener("change", () => {
-      this.prefs.defaultQuality = this.settingDefaultQuality.value;
-      this.saveLocalJson("codevsave_prefs", this.prefs);
-      this.syncCloudSettings();
-      if (this.activeInspection) this.renderQualityList();
+    this.settingQualityBtn?.addEventListener("click", e => {
+      e.stopPropagation();
+      if (!this.settingQualityMenu) return;
+      const open = this.settingQualityMenu.hidden;
+      this.settingQualityMenu.hidden = !open;
+      this.settingQualityBtn.setAttribute("aria-expanded", String(open));
     });
     this.settingAutoSave?.addEventListener("change", () => {
       this.prefs.autoSave = this.settingAutoSave.checked;
@@ -933,6 +939,10 @@ class CodevSaveApp {
       if (!e.target.closest("#resultCollectionDropdown")) {
         if (this.resultCollectionMenu) this.resultCollectionMenu.hidden = true;
         this.resultCollectionBtn?.setAttribute("aria-expanded", "false");
+      }
+      if (!e.target.closest("#settingQualityDropdown")) {
+        if (this.settingQualityMenu) this.settingQualityMenu.hidden = true;
+        this.settingQualityBtn?.setAttribute("aria-expanded", "false");
       }
       if (!e.target.closest("#itemMenu, .card-menu-btn")) this.closeContextMenu();
       document.querySelectorAll(".category-nav-item.menu-open").forEach(el => {
@@ -2132,12 +2142,42 @@ class CodevSaveApp {
   }
 
   openSettings(focusServer = false) {
-    if (this.settingDefaultQuality) this.settingDefaultQuality.value = this.prefs.defaultQuality || "1080";
+    this.renderSettingsQualityMenu();
     if (this.settingAutoSave) this.settingAutoSave.checked = Boolean(this.prefs.autoSave);
     if (this.settingClipboardDetect) this.settingClipboardDetect.checked = Boolean(this.prefs.clipboardDetect);
     if (this.settingApiBase) this.settingApiBase.value = this.prefs.apiBase || "";
     this.settingsModal?.classList.add("active");
     if (focusServer) requestAnimationFrame(() => this.settingApiBase?.focus());
+  }
+
+  renderSettingsQualityMenu() {
+    if (!this.settingQualityMenu || !this.settingQualityLabel) return;
+    const opts = [
+      { value: "1080", label: "1080p Full HD" },
+      { value: "720", label: "720p HD" },
+      { value: "480", label: "480p Fast" },
+      { value: "audio", label: this.currentLanguage === "ar" ? "صوت MP3" : "Audio MP3" }
+    ];
+    const curVal = this.prefs.defaultQuality || "1080";
+    const curOpt = opts.find(o => o.value === curVal) || opts[0];
+    this.settingQualityLabel.textContent = curOpt.label;
+    this.settingQualityMenu.innerHTML = "";
+    opts.forEach(o => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `library-folder-option ${o.value === curVal ? "active" : ""}`;
+      btn.innerHTML = `<span>${this.escapeHtml(o.label)}</span>`;
+      btn.addEventListener("click", () => {
+        this.prefs.defaultQuality = o.value;
+        this.saveLocalJson("codevsave_prefs", this.prefs);
+        this.syncCloudSettings();
+        this.renderSettingsQualityMenu();
+        this.settingQualityMenu.hidden = true;
+        this.settingQualityBtn?.setAttribute("aria-expanded", "false");
+        if (this.activeInspection) this.renderQualityList();
+      });
+      this.settingQualityMenu.appendChild(btn);
+    });
   }
 
   applyLanguage(lang, sync = true) {
@@ -2170,6 +2210,10 @@ class CodevSaveApp {
     if (this.clipboardDetectText) {
       this.clipboardDetectText.textContent = this.t("clipboardFound");
     }
+    if (this.currentLangLabel) {
+      this.currentLangLabel.textContent = this.currentLanguage === "ar" ? "العربية" : "English";
+    }
+    this.renderSettingsQualityMenu();
     this.updateHeroGreeting();
     this.renderCounts();
     this.renderLibraryFolderMenu();
@@ -2182,6 +2226,9 @@ class CodevSaveApp {
     this.currentTheme = theme === "light" ? "light" : "dark";
     localStorage.setItem("codevsave_theme", this.currentTheme);
     document.body.dataset.theme = this.currentTheme;
+    if (this.settingsThemeIcon) {
+      this.settingsThemeIcon.className = this.currentTheme === "light" ? "fa-solid fa-moon" : "fa-solid fa-sun";
+    }
     if (sync) this.syncCloudSettings();
   }
 
@@ -2238,6 +2285,10 @@ class CodevSaveApp {
         if (this.clipboardDetectText) {
       this.clipboardDetectText.textContent = this.t("clipboardFound");
     }
+    if (this.currentLangLabel) {
+      this.currentLangLabel.textContent = this.currentLanguage === "ar" ? "العربية" : "English";
+    }
+    this.renderSettingsQualityMenu();
     this.updateHeroGreeting();
         return;
       }
@@ -2264,6 +2315,10 @@ class CodevSaveApp {
       if (this.clipboardDetectText) {
       this.clipboardDetectText.textContent = this.t("clipboardFound");
     }
+    if (this.currentLangLabel) {
+      this.currentLangLabel.textContent = this.currentLanguage === "ar" ? "العربية" : "English";
+    }
+    this.renderSettingsQualityMenu();
     this.updateHeroGreeting();
 
       try {

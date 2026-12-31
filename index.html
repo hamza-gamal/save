@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=10" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=11" sizes="any" />
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#09090b" />
   <title>CodevSave — Save videos, audio &amp; media cleanly</title>
@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="style.css?v=11" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -453,17 +453,26 @@
           <h3 data-i18n="settingsAppearance">Appearance</h3>
           <div class="settings-row">
             <div>
-              <strong data-i18n="language">Language</strong>
-              <span data-i18n="languageDesc">Switch interface between English and Arabic</span>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" id="settingsLangBtn">العربية / English</button>
-          </div>
-          <div class="settings-row">
-            <div>
               <strong data-i18n="theme">Theme</strong>
               <span data-i18n="themeDesc">Dark OLED (Default) or Clean Light mode</span>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" id="settingsThemeBtn">Dark / Light</button>
+            <button type="button" class="icon-btn settings-theme-icon-btn" id="settingsThemeBtn" title="Toggle dark or light mode" aria-label="Toggle theme">
+              <i class="fa-solid fa-sun" id="settingsThemeIcon" aria-hidden="true"></i>
+            </button>
+          </div>
+        </section>
+
+        <section class="settings-group">
+          <h3 data-i18n="language">Language</h3>
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="language">Language</strong>
+              <span data-i18n="languageDesc">Switch interface between English and Arabic</span>
+            </div>
+            <button type="button" class="settings-lang-pill" id="settingsLangBtn">
+              <i class="fa-solid fa-language" aria-hidden="true"></i>
+              <span id="currentLangLabel">English</span>
+            </button>
           </div>
         </section>
 
@@ -474,12 +483,13 @@
               <strong data-i18n="defaultQuality">Preferred Video Quality</strong>
               <span data-i18n="defaultQualityDesc">Default option highlighted when inspecting links</span>
             </div>
-            <select id="settingDefaultQuality" class="settings-select">
-              <option value="1080">1080p Full HD</option>
-              <option value="720">720p HD</option>
-              <option value="480">480p Fast</option>
-              <option value="audio">Audio MP3</option>
-            </select>
+            <div class="library-folder-dropdown" id="settingQualityDropdown">
+              <button type="button" class="library-folder-trigger settings-quality-trigger" id="settingQualityBtn" aria-expanded="false">
+                <span id="settingQualityLabel">1080p Full HD</span>
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+              <div class="library-folder-menu settings-quality-menu" id="settingQualityMenu" hidden></div>
+            </div>
           </div>
           <div class="settings-row">
             <div>
@@ -517,21 +527,23 @@
 
         <section class="settings-group">
           <h3 data-i18n="settingsShortcuts">Keyboard Shortcuts</h3>
-          <div class="settings-row">
-            <div><strong data-i18n="newSave">New Save</strong></div>
-            <kbd class="kbd-badge">.</kbd>
-          </div>
-          <div class="settings-row">
-            <div><strong data-i18n="searchSaves">Search saved links</strong></div>
-            <kbd class="kbd-badge">/</kbd>
-          </div>
-          <div class="settings-row">
-            <div><strong data-i18n="settings">Open Settings</strong></div>
-            <kbd class="kbd-badge">,</kbd>
-          </div>
-          <div class="settings-row">
-            <div><strong data-i18n="language">Switch Language</strong></div>
-            <kbd class="kbd-badge">Alt + L</kbd>
+          <div class="settings-shortcuts-list">
+            <div class="settings-shortcut-row">
+              <span data-i18n="newSave">New Save</span>
+              <kbd class="shortcut-key-pill">.</kbd>
+            </div>
+            <div class="settings-shortcut-row">
+              <span data-i18n="searchSaves">Search saved links</span>
+              <kbd class="shortcut-key-pill">/</kbd>
+            </div>
+            <div class="settings-shortcut-row">
+              <span data-i18n="settings">Open Settings</span>
+              <kbd class="shortcut-key-pill">,</kbd>
+            </div>
+            <div class="settings-shortcut-row">
+              <span data-i18n="language">Switch Language</span>
+              <kbd class="shortcut-key-pill">Alt + L</kbd>
+            </div>
           </div>
         </section>
       </div>
@@ -621,6 +633,6 @@
   <!-- Floating Toast + Undo Bar -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="script.js?v=10"></script>
+  <script src="script.js?v=11"></script>
 </body>
 </html>
