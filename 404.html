@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CodevSave</title>
+  <script>
+    (function () {
+      var loc = window.location;
+      try { sessionStorage.setItem("codevsave_spa_redirect", loc.pathname + loc.search + loc.hash); } catch (e) {}
+      var parts = loc.pathname.split("/").filter(Boolean);
+      var base = loc.hostname.endsWith("github.io") && parts.length > 0 ? "/" + parts[0] + "/" : "/";
+      loc.replace(base);
+    })();
+  </script>
+</head>
+<body style="background:#000;color:#fff;"></body>
+</html>

@@ -1,6 +1,10 @@
 const CODEVSAVE_I18N = {
   en: {
     appName: "CodevSave",
+    guestTitle: "Guest Session",
+    openFullLibrary: "Open Full Library",
+    dropHereHint: "Drop link or media file here",
+    droppedLocalSaved: "Media file saved to your Library!",
     newSave: "New Save",
     library: "Library",
     allSaves: "All Saves",
@@ -91,6 +95,10 @@ const CODEVSAVE_I18N = {
   },
   ar: {
     appName: "CodevSave",
+    guestTitle: "وضع الضيف",
+    openFullLibrary: "فتح المكتبة كاملة",
+    dropHereHint: "أفلت الرابط أو ملف الميديا هنا",
+    droppedLocalSaved: "تم حفظ الملف داخل مكتبتك!",
     newSave: "رابط جديد",
     library: "المكتبة",
     allSaves: "كل المحفوظات",
@@ -187,6 +195,7 @@ class CodevSaveApp {
     this.collections = this.loadLocalJson("codevsave_collections", ["General", "Reels", "Music", "Quran", "Others"]);
     this._previewUrlCache = new Map();
     this.currentFilter = localStorage.getItem("codevsave_filter") || "all";
+    this.viewMode = localStorage.getItem("codevsave_view") || "home";
     this.typeFilter = "all";
     this.searchQuery = "";
     this.currentLanguage = localStorage.getItem("codevsave_lang") || "en";
@@ -220,14 +229,13 @@ class CodevSaveApp {
     }
 
     this.renderAll();
+    this.applyInitialRoute();
     this.checkBackendHealth();
     this.setupFirebaseListeners();
 
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
-
-    setTimeout(() => this.hideSplash(), 320);
   }
 
   loadLocalJson(key, fallback) {
@@ -311,8 +319,11 @@ class CodevSaveApp {
     this.toggleSidebarBtn = document.getElementById("toggleSidebarBtn");
 
     this.newLinkBtn = document.getElementById("newLinkBtn");
+    this.navLibraryBtn = document.getElementById("navLibraryBtn");
     this.railNewLinkBtn = document.getElementById("railNewLinkBtn");
+    this.railLibraryBtn = document.getElementById("railLibraryBtn");
     this.mobileNewBtn = document.getElementById("mobileNewBtn");
+    this.openFullLibBtn = document.getElementById("openFullLibBtn");
     this.openSearchBtn = document.getElementById("openSearchBtn");
     this.railSearchBtn = document.getElementById("railSearchBtn");
     this.railAllBtn = document.getElementById("railAllBtn");
@@ -339,7 +350,10 @@ class CodevSaveApp {
     this.userProfileDropdown = document.getElementById("userProfileDropdown");
     this.dropdownUserName = document.getElementById("dropdownUserName");
     this.dropdownUserEmail = document.getElementById("dropdownUserEmail");
+    this.dropdownSignInBtn = document.getElementById("dropdownSignInBtn");
     this.dropdownSettingsBtn = document.getElementById("dropdownSettingsBtn");
+    this.urlDropOverlay = document.getElementById("urlDropOverlay");
+    this.localFileDropInput = document.getElementById("localFileDropInput");
     this.dropdownServerBtn = document.getElementById("dropdownServerBtn");
     this.dropdownAuthDivider = document.getElementById("dropdownAuthDivider");
     this.dropdownSignOutBtn = document.getElementById("dropdownSignOutBtn");
@@ -444,7 +458,6 @@ class CodevSaveApp {
   }
 
   bindEvents() {
-    this.sidebarBrandToggle?.addEventListener("click", () => this.toggleSidebar(false));
     this.closeSidebarBtn?.addEventListener("click", () => this.toggleSidebar(false));
     this.railToggleBtn?.addEventListener("click", () => this.toggleSidebar(true));
     this.toggleSidebarBtn?.addEventListener("click", () => this.toggleSidebar(true));
@@ -452,6 +465,7 @@ class CodevSaveApp {
     this.initSidebarResize();
 
     const focusAndPaste = async () => {
+      this.setView("home", "all");
       if (window.innerWidth <= 730) this.toggleSidebar(false);
       this.urlInput?.focus();
       await this.pasteFromClipboard(true);
@@ -459,11 +473,18 @@ class CodevSaveApp {
     this.newLinkBtn?.addEventListener("click", focusAndPaste);
     this.railNewLinkBtn?.addEventListener("click", focusAndPaste);
     this.mobileNewBtn?.addEventListener("click", focusAndPaste);
+    this.sidebarBrandToggle?.addEventListener("click", () => this.setView("home", "all"));
+    this.navLibraryBtn?.addEventListener("click", () => this.setView("library", "all"));
+    this.railLibraryBtn?.addEventListener("click", () => this.setView("library", "all"));
+    this.openFullLibBtn?.addEventListener("click", () => this.setView("library", "all"));
 
-    this.navAllBtn?.addEventListener("click", () => this.setFilter("all"));
-    this.navStarredBtn?.addEventListener("click", () => this.setFilter("starred"));
-    this.navPinnedBtn?.addEventListener("click", () => this.setFilter("pinned"));
-    this.railAllBtn?.addEventListener("click", () => this.setFilter("all"));
+    this.navAllBtn?.addEventListener("click", () => this.setView("library", "all"));
+    this.navStarredBtn?.addEventListener("click", () => this.setView("library", "starred"));
+    this.navPinnedBtn?.addEventListener("click", () => this.setView("library", "pinned"));
+    this.railAllBtn?.addEventListener("click", () => this.setView("library", "all"));
+
+    window.addEventListener("popstate", () => this.applyInitialRoute());
+    this.initDragDropZone();
 
     this.railPinnedBtn?.addEventListener("click", e => { e.stopPropagation(); this.openRailPopover("pinned", this.railPinnedBtn); });
     this.railCategoriesBtn?.addEventListener("click", e => { e.stopPropagation(); this.openRailPopover("categories", this.railCategoriesBtn); });
@@ -648,18 +669,15 @@ class CodevSaveApp {
       if (id) this.deleteItemsWithUndo([id]);
     });
 
-    // Auth & Dropdown
+    // Auth & Dropdown (Always opens profile menu first even when signed out!)
     const onAvatarClick = e => {
       e.stopPropagation();
-      if (!this.currentUser) {
-        this.openAuthModal();
-        return;
-      }
-      const isHidden = this.userProfileDropdown.style.display === "none";
+      const isHidden = this.userProfileDropdown.style.display === "none" || !this.userProfileDropdown.style.display;
       if (!isHidden) {
         this.userProfileDropdown.style.display = "none";
         return;
       }
+      if (this.dropdownSignInBtn) this.dropdownSignInBtn.hidden = Boolean(this.currentUser);
       const rect = e.currentTarget.getBoundingClientRect();
       this.userProfileDropdown.style.display = "block";
       this.userProfileDropdown.style.bottom = `${window.innerHeight - rect.top + 8}px`;
@@ -667,6 +685,7 @@ class CodevSaveApp {
     };
     this.authBtn?.addEventListener("click", onAvatarClick);
     this.railAuthBtn?.addEventListener("click", onAvatarClick);
+    this.dropdownSignInBtn?.addEventListener("click", () => { this.userProfileDropdown.style.display = "none"; this.openAuthModal(); });
     this.dropdownSettingsBtn?.addEventListener("click", () => { this.userProfileDropdown.style.display = "none"; this.openSettings(); });
     this.dropdownServerBtn?.addEventListener("click", () => { this.userProfileDropdown.style.display = "none"; this.openSettings(true); });
     this.dropdownSignOutBtn?.addEventListener("click", async () => {
@@ -1119,6 +1138,7 @@ class CodevSaveApp {
   openItemInInspector(id) {
     const item = this.items.find(i => i.id === id);
     if (!item) return;
+    if (this.viewMode === "library") this.setView("home", this.currentFilter, true);
     if (this.urlInput) {
       this.urlInput.value = item.url;
       if (this.clearUrlBtn) this.clearUrlBtn.hidden = false;
@@ -1179,11 +1199,124 @@ class CodevSaveApp {
     });
   }
 
-  setFilter(filter) {
-    this.currentFilter = filter;
-    localStorage.setItem("codevsave_filter", filter);
+  getBasePath() {
+    if (window.location.hostname.endsWith("github.io")) {
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      return parts.length > 0 ? `/${parts[0]}` : "/save";
+    }
+    return "";
+  }
+
+  applyInitialRoute() {
+    try {
+      const redir = sessionStorage.getItem("codevsave_spa_redirect");
+      if (redir) {
+        sessionStorage.removeItem("codevsave_spa_redirect");
+        history.replaceState(null, "", redir);
+      }
+    } catch {}
+    const base = this.getBasePath();
+    let rel = window.location.pathname || "/";
+    if (base && rel.toLowerCase().startsWith(base.toLowerCase())) rel = rel.slice(base.length) || "/";
+    const clean = rel.replace(/\/+$/, "") || "/";
+    const hash = window.location.hash || "";
+    if (clean === "/library" || hash === "#/library" || hash === "#library") {
+      this.setView("library", "all", false);
+    } else if (clean.startsWith("/f/")) {
+      const f = decodeURIComponent(clean.slice(3));
+      this.setView("library", f || "all", false);
+    } else {
+      this.setView("home", this.currentFilter || "all", false);
+    }
+  }
+
+  setView(mode = "home", filter = this.currentFilter, pushUrl = true) {
+    this.viewMode = mode === "library" ? "library" : "home";
+    this.currentFilter = filter || "all";
+    localStorage.setItem("codevsave_view", this.viewMode);
+    localStorage.setItem("codevsave_filter", this.currentFilter);
+    document.body.classList.toggle("view-library", this.viewMode === "library");
+    this.navLibraryBtn?.classList.toggle("active", this.viewMode === "library" && this.currentFilter === "all");
+    this.railLibraryBtn?.classList.toggle("active", this.viewMode === "library");
     if (window.innerWidth <= 730) this.toggleSidebar(false);
+
+    if (pushUrl && window.location.protocol !== "file:") {
+      const base = this.getBasePath();
+      const target = this.viewMode === "library"
+        ? (this.currentFilter === "all" ? `${base}/library` : `${base}/f/${encodeURIComponent(this.currentFilter)}`)
+        : `${base}/`;
+      try {
+        if (window.location.pathname !== target) history.pushState(null, "", target);
+      } catch {}
+    }
     this.renderAll();
+  }
+
+  setFilter(filter) {
+    this.setView("library", filter, true);
+  }
+
+  initDragDropZone() {
+    const wrap = this.urlComposerWrap;
+    if (!wrap) return;
+    let dragDepth = 0;
+    const setDrag = active => {
+      wrap.classList.toggle("is-dragover", active);
+      if (this.urlDropOverlay) this.urlDropOverlay.hidden = !active;
+    };
+    ["dragenter", "dragover"].forEach(ev => {
+      wrap.addEventListener(ev, e => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (ev === "dragenter") dragDepth++;
+        setDrag(true);
+      });
+    });
+    wrap.addEventListener("dragleave", e => {
+      e.preventDefault();
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) setDrag(false);
+    });
+    wrap.addEventListener("drop", async e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragDepth = 0;
+      setDrag(false);
+      const files = [...(e.dataTransfer?.files || [])];
+      if (files.length) {
+        files.forEach(file => this.importDroppedLocalFile(file));
+        return;
+      }
+      const droppedText = (e.dataTransfer?.getData("text/uri-list") || e.dataTransfer?.getData("text/plain") || "").trim();
+      if (/^https?:\/\/\S+/i.test(droppedText)) {
+        this.urlInput.value = droppedText;
+        if (this.clearUrlBtn) this.clearUrlBtn.hidden = false;
+        this.inspectUrl(droppedText);
+      }
+    });
+  }
+
+  importDroppedLocalFile(file) {
+    if (!file) return;
+    const kind = file.type.startsWith("audio/") ? "audio" : (file.type.startsWith("image/") ? "image" : "video");
+    const objUrl = URL.createObjectURL(file);
+    const data = {
+      url: objUrl,
+      platform: "Local",
+      title: file.name || "Dropped Media",
+      author: this.currentLanguage === "ar" ? "ملف محلي" : "Local File",
+      duration: null,
+      thumbnail: kind === "image" ? objUrl : null,
+      thumbnailProxy: "",
+      formats: {
+        [kind]: [{ id: "local_1", kind, formatId: "local", label: file.type || kind.toUpperCase(), ext: (file.name.split(".").pop() || "bin"), sizeBytes: file.size, note: "Local File" }]
+      }
+    };
+    this.activeInspection = data;
+    this.activeFormatTab = kind;
+    this.ensureSavedRecord(data);
+    this.renderResultCard(data);
+    this.showToast(this.t("droppedLocalSaved"));
   }
 
   getFilteredItems() {
@@ -1632,6 +1765,9 @@ class CodevSaveApp {
       if (!user) {
         if (this.authName) this.authName.textContent = this.t("signIn");
         if (this.authStatus) this.authStatus.textContent = this.t("localOnly");
+        if (this.dropdownUserName) this.dropdownUserName.textContent = this.t("guestTitle");
+        if (this.dropdownUserEmail) this.dropdownUserEmail.textContent = this.t("localOnly");
+        if (this.dropdownSignInBtn) this.dropdownSignInBtn.hidden = false;
         if (this.authAvatar) this.authAvatar.innerHTML = '<i class="fa-solid fa-user"></i>';
         if (this.railAuthBtn) this.railAuthBtn.innerHTML = '<i class="fa-solid fa-user"></i>';
         if (this.dropdownAuthDivider) this.dropdownAuthDivider.hidden = true;

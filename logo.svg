@@ -1,37 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
-    <linearGradient id="csBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#111218"/>
+    <linearGradient id="csV2Bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141419"/>
       <stop offset="100%" stop-color="#050507"/>
     </linearGradient>
-    <linearGradient id="csSilver" x1="15%" y1="0%" x2="85%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="65%" stop-color="#e4e4e7"/>
-      <stop offset="100%" stop-color="#a1a1aa"/>
-    </linearGradient>
-    <linearGradient id="csCrimson" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="csV2Red" x1="10%" y1="0%" x2="90%" y2="100%">
       <stop offset="0%" stop-color="#fb7185"/>
-      <stop offset="48%" stop-color="#e11d48"/>
+      <stop offset="50%" stop-color="#e11d48"/>
       <stop offset="100%" stop-color="#9f1239"/>
     </linearGradient>
-    <radialGradient id="csAura" cx="50%" cy="54%" r="44%">
-      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="csShadow" x="-25%" y="-25%" width="150%" height="150%">
-      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#e11d48" flood-opacity="0.4"/>
+    <linearGradient id="csV2White" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#d4d4d8"/>
+    </linearGradient>
+    <filter id="csV2Glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#e11d48" flood-opacity="0.42"/>
     </filter>
   </defs>
 
-  <rect width="512" height="512" rx="128" fill="url(#csBg)"/>
-  <rect width="508" height="508" x="2" y="2" rx="126" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="2.5"/>
-  <circle cx="256" cy="276" r="190" fill="url(#csAura)"/>
+  <!-- Crisp Matte Black Squircle -->
+  <rect width="512" height="512" rx="124" fill="url(#csV2Bg)"/>
+  <rect width="506" height="506" x="3" y="3" rx="121" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="3"/>
 
-  <!-- Innovative Geometric Ribbon S-Fold + Drop Jewel -->
-  <g filter="url(#csShadow)">
-    <path d="M164 134 C228 96, 336 104, 368 158 C384 186, 362 224, 314 238 L216 266 C188 274, 174 252, 186 226 C206 184, 276 188, 294 166 C306 151, 272 138, 224 156 C182 172, 134 152, 164 134 Z" fill="url(#csSilver)"/>
-    <path d="M352 212 C384 226, 392 268, 362 302 L276 394 C264 407, 248 407, 236 394 L152 304 C132 282, 148 250, 178 260 L236 280 L282 232 C304 210, 328 202, 352 212 Z" fill="url(#csCrimson)"/>
-    <path d="M256 266 L306 284 L256 352 L206 284 Z" fill="#18080e" opacity="0.55"/>
-    <circle cx="256" cy="298" r="14" fill="#fff1f2"/>
+  <!-- Bold Full-Scale Save-Vault Chevron + Kinetic Media Arrow -->
+  <g filter="url(#csV2Glow)">
+    <!-- Massive Bold Crimson Lower Vault Shield V-Cradle -->
+    <path d="M74 236 L124 198 L256 324 L388 198 L438 236 L278 394 C266 406, 246 406, 234 394 Z" fill="url(#csV2Red)"/>
+    <!-- Bottom Vault Base Bar -->
+    <rect x="134" y="410" width="244" height="28" rx="14" fill="url(#csV2Red)" opacity="0.92"/>
+
+    <!-- Bold Crisp Top Silver-White Kinetic Save Spear -->
+    <path d="M224 72 C224 58.745 234.745 48 248 48 L264 48 C277.255 48 288 58.745 288 72 L288 182 L338 140 C349 131 366 139 366 154 L366 168 L268 256 C261 262 251 262 244 256 L146 168 L146 154 C146 139 163 131 174 140 L224 182 Z" fill="url(#csV2White)"/>
   </g>
 </svg>
