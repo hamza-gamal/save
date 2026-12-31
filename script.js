@@ -1810,7 +1810,7 @@ class CodevSaveApp {
       this.currentViewTitle.textContent = this.t("pinned");
       this.currentViewSubtitle.textContent = this.t("pinnedSubtitle");
     } else if (this.currentFilter === "all") {
-      this.currentViewTitle.textContent = this.t("allSaves");
+      this.currentViewTitle.textContent = this.t("library");
       this.currentViewSubtitle.textContent = this.t("allSavesSubtitle");
     } else {
       this.currentViewTitle.textContent = this.currentFilter;
@@ -1921,6 +1921,7 @@ class CodevSaveApp {
           ${thumbSrc ? `<img src="${this.escapeHtml(thumbSrc)}" alt="${this.escapeHtml(item.title)}" loading="lazy" />` : `<div class="save-card-thumb-fallback"><img src="${logoAsset}" alt="CodevSave" /></div>`}
           <span class="save-card-platform" title="${this.escapeHtml(item.platform || "Web")}">${this.platformIconHtml(item.platform)}</span>
           ${dur ? `<span class="save-card-duration">${dur}</span>` : ""}
+          ${(item.mediaType || "video") === "video" ? `<span class="save-card-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>` : ""}
           <div class="save-card-preview-bar"><div class="save-card-preview-bar-fill"></div></div>
         </div>
         <div class="save-card-body">
