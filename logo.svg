@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="csBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111218"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </linearGradient>
+    <linearGradient id="csSilver" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#e4e4e7"/>
+      <stop offset="100%" stop-color="#a1a1aa"/>
+    </linearGradient>
+    <linearGradient id="csCrimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="48%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#9f1239"/>
+    </linearGradient>
+    <radialGradient id="csAura" cx="50%" cy="54%" r="44%">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#e11d48" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="csShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#e11d48" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="128" fill="url(#csBg)"/>
+  <rect width="508" height="508" x="2" y="2" rx="126" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="2.5"/>
+  <circle cx="256" cy="276" r="190" fill="url(#csAura)"/>
+
+  <!-- Innovative Geometric Ribbon S-Fold + Drop Jewel -->
+  <g filter="url(#csShadow)">
+    <path d="M164 134 C228 96, 336 104, 368 158 C384 186, 362 224, 314 238 L216 266 C188 274, 174 252, 186 226 C206 184, 276 188, 294 166 C306 151, 272 138, 224 156 C182 172, 134 152, 164 134 Z" fill="url(#csSilver)"/>
+    <path d="M352 212 C384 226, 392 268, 362 302 L276 394 C264 407, 248 407, 236 394 L152 304 C132 282, 148 250, 178 260 L236 280 L282 232 C304 210, 328 202, 352 212 Z" fill="url(#csCrimson)"/>
+    <path d="M256 266 L306 284 L256 352 L206 284 Z" fill="#18080e" opacity="0.55"/>
+    <circle cx="256" cy="298" r="14" fill="#fff1f2"/>
+  </g>
+</svg>

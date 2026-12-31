@@ -1,0 +1,18 @@
+{
+  "name": "CodevSave",
+  "short_name": "CodevSave",
+  "description": "Save videos, audio, and media cleanly with quality selection and cloud library sync — by CODEV.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

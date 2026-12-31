@@ -1,0 +1,1771 @@
+const CODEVSAVE_I18N = {
+  en: {
+    appName: "CodevSave",
+    newSave: "New Save",
+    library: "Library",
+    allSaves: "All Saves",
+    allSavesSubtitle: "Your saved media links and download history",
+    starred: "Starred",
+    starredSubtitle: "Your bookmarked links and favorites",
+    pinned: "Pinned",
+    pinnedSubtitle: "Important links pinned to top",
+    collections: "Collections",
+    recentSaves: "Recent",
+    signIn: "Sign In",
+    localOnly: "Saved locally",
+    syncedCloud: "Synced to cloud",
+    settings: "Settings",
+    settingsSubtitle: "Configure CodevSave language, quality defaults, and backend server.",
+    settingsAppearance: "Appearance",
+    language: "Language",
+    languageDesc: "Switch interface between English and Arabic",
+    theme: "Theme",
+    themeDesc: "Dark OLED (Default) or Clean Light mode",
+    settingsDownload: "Downloader Preferences",
+    defaultQuality: "Preferred Video Quality",
+    defaultQualityDesc: "Default option highlighted when inspecting links",
+    autoSaveHistory: "Auto-Save Inspected Links",
+    autoSaveHistoryDesc: "Automatically add every inspected link to your History",
+    clipboardDetect: "Smart Clipboard Detect",
+    clipboardDetectDesc: "Offer 1-click inspect when a link is copied to clipboard",
+    settingsBackend: "Backend Engine (yt-dlp + ffmpeg)",
+    backendUrlLabel: "API Server URL (Leave blank for automatic local/default)",
+    testConnection: "Test",
+    settingsShortcuts: "Keyboard Shortcuts",
+    serverSettings: "Server & API",
+    switchAccount: "Switch Account",
+    signOut: "Sign Out",
+    heroTitle: "Save videos, audio, and media cleanly.",
+    heroSubtitle: "Paste any link from TikTok, Instagram, Facebook, X, YouTube, SoundCloud, or a direct file.",
+    checkingServer: "Checking engine...",
+    serverOnline: "Engine Ready",
+    serverOffline: "Server Offline",
+    urlPlaceholder: "Paste video, reel, music, or media link here...",
+    paste: "Paste",
+    getMedia: "Get Media",
+    inspecting: "Inspecting...",
+    saveToCollection: "Collection:",
+    videoTab: "Video (MP4)",
+    audioTab: "Audio (MP3)",
+    imageTab: "Cover / Image",
+    typeAll: "All",
+    typeVideo: "Video",
+    typeAudio: "Audio",
+    typeImage: "Images",
+    select: "Select",
+    selectAll: "Select All",
+    star: "Star",
+    delete: "Delete",
+    cancel: "Cancel",
+    save: "Save",
+    clear: "Clear",
+    searchSaves: "Search saved links",
+    searchPlaceholder: "Search saved titles, creators, or URLs...",
+    emptyTitle: "No saved links yet",
+    emptyDesc: "Paste a link above to inspect video/audio qualities and save it to your library.",
+    emptySearchTitle: "No matching links",
+    emptySearchDesc: "Try a different search keyword or clear search.",
+    inspectAgain: "Download / Formats",
+    copyLink: "Copy Link",
+    pin: "Pin",
+    unpin: "Unpin",
+    collectionName: "Collection Name",
+    authTitle: "Sign in to CodevSave",
+    authSubtitle: "Sync your saved links and collections across devices.",
+    signInGoogle: "Continue with Google",
+    authOr: "or",
+    useEmail: "Use Email & Password",
+    back: "Back",
+    fullName: "Full Name",
+    needAccount: "Create new account",
+    haveAccount: "Already have an account? Sign In",
+    signUp: "Create Account",
+    download: "Download",
+    undo: "Undo",
+    deletedToast: "Removed from library",
+    copiedLink: "Link copied!",
+    pastePermissionErr: "Tap the box and press Ctrl+V to paste",
+    noStreams: "No downloadable streams found in this tab.",
+    preparingDownload: "Preparing your file... Download will start shortly.",
+    clipboardFound: "Link in clipboard — Tap to inspect"
+  },
+  ar: {
+    appName: "CodevSave",
+    newSave: "رابط جديد",
+    library: "المكتبة",
+    allSaves: "كل المحفوظات",
+    allSavesSubtitle: "الروابط المحفوظة وسجل التنزيلات الخاص بك",
+    starred: "المفضلة",
+    starredSubtitle: "الروابط المميزة بنجمة",
+    pinned: "المثبتة",
+    pinnedSubtitle: "أهم الروابط المثبتة في الأعلى",
+    collections: "المجموعات",
+    recentSaves: "الأخيرة",
+    signIn: "تسجيل الدخول",
+    localOnly: "محفوظ محليًا",
+    syncedCloud: "متزامن سحابيًا",
+    settings: "الإعدادات",
+    settingsSubtitle: "تحكم في لغة CodevSave وجودة التحميل واتصال السيرفر.",
+    settingsAppearance: "المظهر",
+    language: "اللغة",
+    languageDesc: "التبديل بين العربية والإنجليزية",
+    theme: "السمة",
+    themeDesc: "الوضع الداكن الافتراضي أو الوضع الفاتح",
+    settingsDownload: "تفضيلات التحميل",
+    defaultQuality: "الجودة المفضلة للفيديو",
+    defaultQualityDesc: "تحديد الخيار الأبرز تلقائيًا عند فحص أي رابط",
+    autoSaveHistory: "حفظ تلقائي للروابط المفحوصة",
+    autoSaveHistoryDesc: "إضافة كل رابط تفحصه تلقائيًا إلى السجل",
+    clipboardDetect: "كشف الحافظة الذكي",
+    clipboardDetectDesc: "عرض زر فحص سريع عند وجود رابط منسوخ",
+    settingsBackend: "محرك التحميل (yt-dlp + ffmpeg)",
+    backendUrlLabel: "رابط سيرفر الباك إند (اتركه فارغًا للوضع التلقائي)",
+    testConnection: "فحص",
+    settingsShortcuts: "اختصارات لوحة المفاتيح",
+    serverSettings: "السيرفر والاتصال",
+    switchAccount: "تبديل الحساب",
+    signOut: "تسجيل الخروج",
+    heroTitle: "احفظ الفيديوهات والصوتيات بكل أناقة.",
+    heroSubtitle: "الصق أي رابط من تيك توك، إنستجرام، فيسبوك، X، يوتيوب، ساوند كلاود أو رابط مباشر.",
+    checkingServer: "جاري فحص السيرفر...",
+    serverOnline: "المحرك متصل",
+    serverOffline: "السيرفر متوقف",
+    urlPlaceholder: "الصق رابط الفيديو أو الصوت أو الريلز هنا...",
+    paste: "لصق",
+    getMedia: "جلب الجودات",
+    inspecting: "جاري الفحص...",
+    saveToCollection: "المجموعة:",
+    videoTab: "فيديو (MP4)",
+    audioTab: "صوت (MP3)",
+    imageTab: "الغلاف / الصورة",
+    typeAll: "الكل",
+    typeVideo: "فيديو",
+    typeAudio: "صوت",
+    typeImage: "صور",
+    select: "تحديد",
+    selectAll: "تحديد الكل",
+    star: "مفضلة",
+    delete: "حذف",
+    cancel: "إلغاء",
+    save: "حفظ",
+    clear: "مسح",
+    searchSaves: "بحث في المحفوظات",
+    searchPlaceholder: "ابحث بالعنوان أو صاحب المحتوى أو الرابط...",
+    emptyTitle: "لا توجد روابط محفوظة بعد",
+    emptyDesc: "الصق أي رابط بالأعلى لاستخراج جودات الفيديو والصوت وحفظه في مكتبتك.",
+    emptySearchTitle: "لا توجد نتائج مطابقة",
+    emptySearchDesc: "جرّب كلمة بحث مختلفة أو امسح البحث.",
+    inspectAgain: "تحميل / الجودات",
+    copyLink: "نسخ الرابط",
+    pin: "تثبيت",
+    unpin: "إلغاء التثبيت",
+    collectionName: "اسم المجموعة",
+    authTitle: "تسجيل الدخول إلى CodevSave",
+    authSubtitle: "زامن روابطك ومجموعاتك بين أجهزتك بسهولة.",
+    signInGoogle: "المتابعة بحساب Google",
+    authOr: "أو",
+    useEmail: "البريد الإلكتروني وكلمة المرور",
+    back: "رجوع",
+    fullName: "الاسم الكامل",
+    needAccount: "إنشاء حساب جديد",
+    haveAccount: "لديك حساب بالفعل؟ سجل الدخول",
+    signUp: "إنشاء حساب",
+    download: "تحميل",
+    undo: "تراجع",
+    deletedToast: "تم الحذف من المكتبة",
+    copiedLink: "تم نسخ الرابط!",
+    pastePermissionErr: "اضغط داخل الخانة ثم اضغط Ctrl+V للصق",
+    noStreams: "لا توجد صيغ متاحة في هذا القسم.",
+    preparingDownload: "جاري تجهيز الملف... سيبدأ التحميل خلال لحظات.",
+    clipboardFound: "تم رصد رابط في الحافظة — اضغط للفحص"
+  }
+};
+
+class CodevSaveApp {
+  constructor() {
+    this.items = this.loadLocalJson("codevsave_items", []);
+    this.collections = this.loadLocalJson("codevsave_collections", ["General", "Reels", "Music", "Quran", "Others"]);
+    this._previewUrlCache = new Map();
+    this.currentFilter = localStorage.getItem("codevsave_filter") || "all";
+    this.typeFilter = "all";
+    this.searchQuery = "";
+    this.currentLanguage = localStorage.getItem("codevsave_lang") || "en";
+    this.currentTheme = localStorage.getItem("codevsave_theme") || "dark";
+    this.prefs = this.loadLocalJson("codevsave_prefs", {
+      defaultQuality: "1080",
+      autoSave: true,
+      clipboardDetect: true,
+      apiBase: ""
+    });
+
+    this.activeInspection = null;
+    this.activeFormatTab = "video";
+    this.isSelectMode = false;
+    this.selectedIds = new Set();
+    this.currentUser = null;
+    this.authMode = "signin";
+    this.folderModalMode = "add";
+    this.folderTargetOriginal = null;
+    this.contextTargetId = null;
+    this.unsubscribeCloud = null;
+    this.backendHealth = { online: false, ffmpegReady: false, version: "" };
+
+    this.cacheDom();
+    this.bindEvents();
+    this.applyLanguage(this.currentLanguage, false);
+    this.applyTheme(this.currentTheme, false);
+
+    if (localStorage.getItem("codevsave_sidebar_collapsed") === "true" && window.innerWidth > 730) {
+      document.body.classList.add("sidebar-collapsed");
+    }
+
+    this.renderAll();
+    this.checkBackendHealth();
+    this.setupFirebaseListeners();
+
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    setTimeout(() => this.hideSplash(), 320);
+  }
+
+  loadLocalJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  saveLocalJson(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  }
+
+  t(key) {
+    return CODEVSAVE_I18N[this.currentLanguage]?.[key] ?? CODEVSAVE_I18N.en[key] ?? key;
+  }
+
+  escapeHtml(str) {
+    return String(str ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  }
+
+  hideSplash() {
+    const s = document.getElementById("appSplash");
+    if (s) s.classList.add("hide");
+    document.body.classList.remove("splash-active");
+  }
+
+  async openUrlSuggestions() {
+    if (!this.urlSuggestDropdown) return;
+    const typed = (this.urlInput?.value || "").trim().toLowerCase();
+    const list = [];
+    const clipUrl = this.clipboardDetectPill?.dataset.clipUrl;
+    if (clipUrl) {
+      list.push({ badge: this.currentLanguage === "ar" ? "الحافظة" : "Clipboard", url: clipUrl, label: clipUrl });
+    }
+    this.items.slice(0, 6).forEach(item => {
+      if (!item.url || list.some(x => x.url === item.url)) return;
+      if (!typed || item.url.toLowerCase().includes(typed) || (item.title || "").toLowerCase().includes(typed)) {
+        list.push({ badge: item.platform || "Web", url: item.url, label: item.title ? `${item.title} — ${item.url}` : item.url });
+      }
+    });
+    if (!list.length) {
+      this.urlSuggestDropdown.hidden = true;
+      return;
+    }
+    this.urlSuggestDropdown.innerHTML = "";
+    list.slice(0, 5).forEach(entry => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "url-suggest-item";
+      btn.innerHTML = `<span class="url-suggest-badge">${this.escapeHtml(entry.badge)}</span><span class="url-suggest-url">${this.escapeHtml(entry.label)}</span>`;
+      btn.addEventListener("click", () => {
+        this.urlInput.value = entry.url;
+        if (this.clearUrlBtn) this.clearUrlBtn.hidden = false;
+        this.urlSuggestDropdown.hidden = true;
+        this.inspectUrl(entry.url);
+      });
+      this.urlSuggestDropdown.appendChild(btn);
+    });
+    this.urlSuggestDropdown.hidden = false;
+  }
+
+  suggestCollection(data) {
+    if (this.collections.includes(this.currentFilter)) return this.currentFilter;
+    const txt = `${data?.title || ""} ${data?.url || ""} ${data?.platform || ""}`.toLowerCase();
+    if (/quran|surah|recit|قر[آا]ن|سورة|تلاوة/.test(txt) && this.collections.includes("Quran")) return "Quran";
+    if ((data?.platform === "SoundCloud" || /music|song|audio|أغنية|موسيقى/.test(txt)) && this.collections.includes("Music")) return "Music";
+    if (/tiktok|reels|shorts/.test(txt) && this.collections.includes("Reels")) return "Reels";
+    return this.collections[0] || "General";
+  }
+
+  cacheDom() {
+    this.sidebar = document.getElementById("sidebar");
+    this.sidebarOverlay = document.getElementById("sidebarOverlay");
+    this.sidebarResizeHandle = document.getElementById("sidebarResizeHandle");
+    this.sidebarBrandToggle = document.getElementById("sidebarBrandToggle");
+    this.closeSidebarBtn = document.getElementById("closeSidebarBtn");
+    this.railToggleBtn = document.getElementById("railToggleBtn");
+    this.toggleSidebarBtn = document.getElementById("toggleSidebarBtn");
+
+    this.newLinkBtn = document.getElementById("newLinkBtn");
+    this.railNewLinkBtn = document.getElementById("railNewLinkBtn");
+    this.mobileNewBtn = document.getElementById("mobileNewBtn");
+    this.openSearchBtn = document.getElementById("openSearchBtn");
+    this.railSearchBtn = document.getElementById("railSearchBtn");
+    this.railAllBtn = document.getElementById("railAllBtn");
+    this.railPinnedBtn = document.getElementById("railPinnedBtn");
+    this.railCategoriesBtn = document.getElementById("railCategoriesBtn");
+    this.railRecentBtn = document.getElementById("railRecentBtn");
+    this.railPopover = document.getElementById("railPopover");
+
+    this.navAllBtn = document.getElementById("navAllBtn");
+    this.navStarredBtn = document.getElementById("navStarredBtn");
+    this.navPinnedBtn = document.getElementById("navPinnedBtn");
+    this.countAll = document.getElementById("countAll");
+    this.countStarred = document.getElementById("countStarred");
+    this.countPinned = document.getElementById("countPinned");
+    this.categoriesNav = document.getElementById("categoriesNav");
+    this.inlineAddCatBtn = document.getElementById("inlineAddCatBtn");
+    this.recentNav = document.getElementById("recentNav");
+
+    this.authBtn = document.getElementById("authBtn");
+    this.railAuthBtn = document.getElementById("railAuthBtn");
+    this.authAvatar = document.getElementById("authAvatar");
+    this.authName = document.getElementById("authName");
+    this.authStatus = document.getElementById("authStatus");
+    this.userProfileDropdown = document.getElementById("userProfileDropdown");
+    this.dropdownUserName = document.getElementById("dropdownUserName");
+    this.dropdownUserEmail = document.getElementById("dropdownUserEmail");
+    this.dropdownSettingsBtn = document.getElementById("dropdownSettingsBtn");
+    this.dropdownServerBtn = document.getElementById("dropdownServerBtn");
+    this.dropdownAuthDivider = document.getElementById("dropdownAuthDivider");
+    this.dropdownSignOutBtn = document.getElementById("dropdownSignOutBtn");
+
+    this.heroTitle = document.getElementById("heroTitle");
+    this.backendStatusBtn = document.getElementById("backendStatusBtn");
+    this.backendStatusDot = document.getElementById("backendStatusDot");
+    this.backendStatusLabel = document.getElementById("backendStatusLabel");
+    this.clipboardDetectPill = document.getElementById("clipboardDetectPill");
+    this.clipboardDetectText = document.getElementById("clipboardDetectText");
+
+    this.urlComposerWrap = document.getElementById("urlComposerWrap");
+    this.urlComposerForm = document.getElementById("urlComposerForm");
+    this.urlInput = document.getElementById("urlInput");
+    this.urlSuggestDropdown = document.getElementById("urlSuggestDropdown");
+    this.clearUrlBtn = document.getElementById("clearUrlBtn");
+    this.pasteBtn = document.getElementById("pasteBtn");
+    this.inspectBtn = document.getElementById("inspectBtn");
+
+    this.resultCard = document.getElementById("resultCard");
+    this.resultThumb = document.getElementById("resultThumb");
+    this.resultDuration = document.getElementById("resultDuration");
+    this.resultPlatform = document.getElementById("resultPlatform");
+    this.resultTitle = document.getElementById("resultTitle");
+    this.resultAuthor = document.getElementById("resultAuthor");
+    this.resultStarBtn = document.getElementById("resultStarBtn");
+    this.resultStarIcon = document.getElementById("resultStarIcon");
+    this.resultPinBtn = document.getElementById("resultPinBtn");
+    this.resultCloseBtn = document.getElementById("resultCloseBtn");
+    this.resultCollectionSelect = document.getElementById("resultCollectionSelect");
+    this.formatTabs = document.getElementById("formatTabs");
+    this.qualityList = document.getElementById("qualityList");
+
+    this.currentViewTitle = document.getElementById("currentViewTitle");
+    this.currentViewSubtitle = document.getElementById("currentViewSubtitle");
+    this.typeFilterPills = document.getElementById("typeFilterPills");
+    this.toggleSelectBtn = document.getElementById("toggleSelectBtn");
+    this.bulkSelectBar = document.getElementById("bulkSelectBar");
+    this.bulkCount = document.getElementById("bulkCount");
+    this.bulkSelectAllBtn = document.getElementById("bulkSelectAllBtn");
+    this.bulkStarBtn = document.getElementById("bulkStarBtn");
+    this.bulkDeleteBtn = document.getElementById("bulkDeleteBtn");
+    this.bulkCancelBtn = document.getElementById("bulkCancelBtn");
+    this.savesGrid = document.getElementById("savesGrid");
+    this.emptyState = document.getElementById("emptyState");
+    this.emptyTitle = document.getElementById("emptyTitle");
+    this.emptyDesc = document.getElementById("emptyDesc");
+
+    this.searchModal = document.getElementById("searchModal");
+    this.searchInput = document.getElementById("searchInput");
+    this.clearSearchBtn = document.getElementById("clearSearchBtn");
+    this.closeSearchBtn = document.getElementById("closeSearchBtn");
+    this.searchResultsTitle = document.getElementById("searchResultsTitle");
+    this.searchResults = document.getElementById("searchResults");
+
+    this.settingsModal = document.getElementById("settingsModal");
+    this.settingsCloseBtn = document.getElementById("settingsCloseBtn");
+    this.settingsLangBtn = document.getElementById("settingsLangBtn");
+    this.settingsThemeBtn = document.getElementById("settingsThemeBtn");
+    this.settingDefaultQuality = document.getElementById("settingDefaultQuality");
+    this.settingAutoSave = document.getElementById("settingAutoSave");
+    this.settingClipboardDetect = document.getElementById("settingClipboardDetect");
+    this.settingApiBase = document.getElementById("settingApiBase");
+    this.testBackendBtn = document.getElementById("testBackendBtn");
+    this.backendTestStatus = document.getElementById("backendTestStatus");
+
+    this.folderModal = document.getElementById("folderModal");
+    this.folderModalTitle = document.getElementById("folderModalTitle");
+    this.folderModalCloseBtn = document.getElementById("folderModalCloseBtn");
+    this.folderForm = document.getElementById("folderForm");
+    this.folderNameInput = document.getElementById("folderNameInput");
+    this.folderCancelBtn = document.getElementById("folderCancelBtn");
+
+    this.itemMenu = document.getElementById("itemMenu");
+    this.ctxInspect = document.getElementById("ctxInspect");
+    this.ctxCopyLink = document.getElementById("ctxCopyLink");
+    this.ctxPin = document.getElementById("ctxPin");
+    this.ctxPinLabel = document.getElementById("ctxPinLabel");
+    this.ctxDelete = document.getElementById("ctxDelete");
+
+    this.authModal = document.getElementById("authModal");
+    this.authCloseBtn = document.getElementById("authCloseBtn");
+    this.authChoicePanel = document.getElementById("authChoicePanel");
+    this.googleSignInBtn = document.getElementById("googleSignInBtn");
+    this.emailChoiceBtn = document.getElementById("emailChoiceBtn");
+    this.authEmailPanel = document.getElementById("authEmailPanel");
+    this.authBackBtn = document.getElementById("authBackBtn");
+    this.emailAuthForm = document.getElementById("emailAuthForm");
+    this.authDisplayName = document.getElementById("authDisplayName");
+    this.authEmail = document.getElementById("authEmail");
+    this.authPassword = document.getElementById("authPassword");
+    this.authErrorMsg = document.getElementById("authErrorMsg");
+    this.authSubmitBtn = document.getElementById("authSubmitBtn");
+    this.authToggleModeBtn = document.getElementById("authToggleModeBtn");
+
+    this.confirmModal = document.getElementById("confirmModal");
+    this.confirmModalTitle = document.getElementById("confirmModalTitle");
+    this.confirmModalMessage = document.getElementById("confirmModalMessage");
+    this.confirmCancelBtn = document.getElementById("confirmCancelBtn");
+    this.confirmOkBtn = document.getElementById("confirmOkBtn");
+    this.toastContainer = document.getElementById("toastContainer");
+  }
+
+  bindEvents() {
+    this.sidebarBrandToggle?.addEventListener("click", () => this.toggleSidebar(false));
+    this.closeSidebarBtn?.addEventListener("click", () => this.toggleSidebar(false));
+    this.railToggleBtn?.addEventListener("click", () => this.toggleSidebar(true));
+    this.toggleSidebarBtn?.addEventListener("click", () => this.toggleSidebar(true));
+    this.sidebarOverlay?.addEventListener("click", () => this.toggleSidebar(false));
+    this.initSidebarResize();
+
+    const focusAndPaste = async () => {
+      if (window.innerWidth <= 730) this.toggleSidebar(false);
+      this.urlInput?.focus();
+      await this.pasteFromClipboard(true);
+    };
+    this.newLinkBtn?.addEventListener("click", focusAndPaste);
+    this.railNewLinkBtn?.addEventListener("click", focusAndPaste);
+    this.mobileNewBtn?.addEventListener("click", focusAndPaste);
+
+    this.navAllBtn?.addEventListener("click", () => this.setFilter("all"));
+    this.navStarredBtn?.addEventListener("click", () => this.setFilter("starred"));
+    this.navPinnedBtn?.addEventListener("click", () => this.setFilter("pinned"));
+    this.railAllBtn?.addEventListener("click", () => this.setFilter("all"));
+
+    this.railPinnedBtn?.addEventListener("click", e => { e.stopPropagation(); this.openRailPopover("pinned", this.railPinnedBtn); });
+    this.railCategoriesBtn?.addEventListener("click", e => { e.stopPropagation(); this.openRailPopover("categories", this.railCategoriesBtn); });
+    this.railRecentBtn?.addEventListener("click", e => { e.stopPropagation(); this.openRailPopover("recent", this.railRecentBtn); });
+
+    this.inlineAddCatBtn?.addEventListener("click", () => this.openFolderModal("add"));
+    this.folderModalCloseBtn?.addEventListener("click", () => this.folderModal.classList.remove("active"));
+    this.folderCancelBtn?.addEventListener("click", () => this.folderModal.classList.remove("active"));
+    this.folderForm?.addEventListener("submit", e => { e.preventDefault(); this.submitFolderModal(); });
+
+    this.openSearchBtn?.addEventListener("click", () => this.openSearch());
+    this.railSearchBtn?.addEventListener("click", () => this.openSearch());
+    this.clearSearchBtn?.addEventListener("click", () => {
+      this.searchQuery = "";
+      if (this.searchInput) this.searchInput.value = "";
+      if (this.clearSearchBtn) this.clearSearchBtn.hidden = true;
+      this.renderSearchResults();
+      this.renderGrid();
+      this.searchInput?.focus();
+    });
+    this.closeSearchBtn?.addEventListener("click", () => this.closeSearch(true));
+    this.searchModal?.addEventListener("click", e => { if (e.target === this.searchModal) this.closeSearch(false); });
+    this.searchInput?.addEventListener("input", e => {
+      this.searchQuery = e.target.value.trim().toLowerCase();
+      if (this.clearSearchBtn) this.clearSearchBtn.hidden = !this.searchQuery;
+      this.renderSearchResults();
+      this.renderGrid();
+    });
+
+    this.urlInput?.addEventListener("focus", () => this.openUrlSuggestions());
+    this.urlInput?.addEventListener("click", () => this.openUrlSuggestions());
+    this.urlInput?.addEventListener("input", () => {
+      if (this.clearUrlBtn) this.clearUrlBtn.hidden = !this.urlInput.value.trim();
+      this.openUrlSuggestions();
+    });
+    this.clearUrlBtn?.addEventListener("click", () => {
+      if (this.urlInput) this.urlInput.value = "";
+      this.clearUrlBtn.hidden = true;
+      this.urlInput?.focus();
+    });
+    this.pasteBtn?.addEventListener("click", () => this.pasteFromClipboard(false));
+    this.clipboardDetectPill?.addEventListener("click", () => {
+      const clipUrl = this.clipboardDetectPill.dataset.clipUrl;
+      this.clipboardDetectPill.hidden = true;
+      if (clipUrl) {
+        this.urlInput.value = clipUrl;
+        this.clearUrlBtn.hidden = false;
+        this.inspectUrl(clipUrl);
+      }
+    });
+    this.urlComposerForm?.addEventListener("submit", e => {
+      e.preventDefault();
+      if (this.urlSuggestDropdown) this.urlSuggestDropdown.hidden = true;
+      this.inspectUrl(this.urlInput.value);
+    });
+
+    this.formatTabs?.addEventListener("click", e => {
+      const tab = e.target.closest("[data-kind]");
+      if (!tab) return;
+      this.activeFormatTab = tab.dataset.kind;
+      this.renderFormatTabs();
+      this.renderQualityList();
+    });
+    this.resultCloseBtn?.addEventListener("click", () => {
+      this.resultCard.hidden = true;
+      this.activeInspection = null;
+    });
+    this.resultStarBtn?.addEventListener("click", () => {
+      if (!this.activeInspection) return;
+      const item = this.ensureSavedRecord(this.activeInspection);
+      this.toggleStar(item.id);
+      this.syncResultCardButtons(item);
+    });
+    this.resultPinBtn?.addEventListener("click", () => {
+      if (!this.activeInspection) return;
+      const item = this.ensureSavedRecord(this.activeInspection);
+      this.togglePin(item.id);
+      this.syncResultCardButtons(item);
+    });
+    this.resultCollectionSelect?.addEventListener("change", () => {
+      if (!this.activeInspection) return;
+      const item = this.ensureSavedRecord(this.activeInspection);
+      item.collection = this.resultCollectionSelect.value;
+      item.updatedAt = new Date().toISOString();
+      this.persistItems();
+      this.renderAll();
+    });
+
+    this.typeFilterPills?.addEventListener("click", e => {
+      const btn = e.target.closest("[data-type]");
+      if (!btn) return;
+      this.typeFilter = btn.dataset.type;
+      this.typeFilterPills.querySelectorAll(".type-pill").forEach(p => p.classList.toggle("active", p === btn));
+      this.renderGrid();
+    });
+
+    this.toggleSelectBtn?.addEventListener("click", () => {
+      this.isSelectMode = !this.isSelectMode;
+      this.selectedIds.clear();
+      this.renderGrid();
+    });
+    this.bulkCancelBtn?.addEventListener("click", () => {
+      this.isSelectMode = false;
+      this.selectedIds.clear();
+      this.renderGrid();
+    });
+    this.bulkSelectAllBtn?.addEventListener("click", () => {
+      const filtered = this.getFilteredItems();
+      if (this.selectedIds.size === filtered.length) this.selectedIds.clear();
+      else filtered.forEach(i => this.selectedIds.add(i.id));
+      this.renderGrid();
+    });
+    this.bulkStarBtn?.addEventListener("click", () => {
+      this.items.forEach(i => { if (this.selectedIds.has(i.id)) i.starred = !i.starred; });
+      this.persistItems();
+      this.isSelectMode = false;
+      this.selectedIds.clear();
+      this.renderAll();
+    });
+    this.bulkDeleteBtn?.addEventListener("click", () => {
+      const ids = [...this.selectedIds];
+      if (!ids.length) return;
+      this.deleteItemsWithUndo(ids);
+      this.isSelectMode = false;
+      this.selectedIds.clear();
+    });
+
+    this.backendStatusBtn?.addEventListener("click", () => this.openSettings(true));
+    this.settingsCloseBtn?.addEventListener("click", () => this.settingsModal.classList.remove("active"));
+    this.settingsModal?.addEventListener("click", e => { if (e.target === this.settingsModal) this.settingsModal.classList.remove("active"); });
+    this.settingsLangBtn?.addEventListener("click", () => this.applyLanguage(this.currentLanguage === "en" ? "ar" : "en", true));
+    this.settingsThemeBtn?.addEventListener("click", () => this.applyTheme(this.currentTheme === "dark" ? "light" : "dark", true));
+    this.settingDefaultQuality?.addEventListener("change", () => {
+      this.prefs.defaultQuality = this.settingDefaultQuality.value;
+      this.saveLocalJson("codevsave_prefs", this.prefs);
+      this.syncCloudSettings();
+      if (this.activeInspection) this.renderQualityList();
+    });
+    this.settingAutoSave?.addEventListener("change", () => {
+      this.prefs.autoSave = this.settingAutoSave.checked;
+      this.saveLocalJson("codevsave_prefs", this.prefs);
+      this.syncCloudSettings();
+    });
+    this.settingClipboardDetect?.addEventListener("change", () => {
+      this.prefs.clipboardDetect = this.settingClipboardDetect.checked;
+      this.saveLocalJson("codevsave_prefs", this.prefs);
+      this.syncCloudSettings();
+    });
+    this.settingApiBase?.addEventListener("change", () => {
+      this.prefs.apiBase = this.settingApiBase.value.trim().replace(/\/+$/, "");
+      this.saveLocalJson("codevsave_prefs", this.prefs);
+      this.checkBackendHealth();
+    });
+    this.testBackendBtn?.addEventListener("click", async () => {
+      this.prefs.apiBase = (this.settingApiBase?.value || "").trim().replace(/\/+$/, "");
+      this.saveLocalJson("codevsave_prefs", this.prefs);
+      await this.checkBackendHealth(true);
+    });
+
+    // Context Menu
+    this.ctxInspect?.addEventListener("click", () => {
+      const id = this.contextTargetId;
+      this.closeContextMenu();
+      if (id) this.openItemInInspector(id);
+    });
+    this.ctxCopyLink?.addEventListener("click", async () => {
+      const item = this.items.find(i => i.id === this.contextTargetId);
+      this.closeContextMenu();
+      if (item?.url) {
+        await navigator.clipboard?.writeText(item.url).catch(() => {});
+        this.showToast(this.t("copiedLink"));
+      }
+    });
+    this.ctxPin?.addEventListener("click", () => {
+      const id = this.contextTargetId;
+      this.closeContextMenu();
+      if (id) this.togglePin(id);
+    });
+    this.ctxDelete?.addEventListener("click", () => {
+      const id = this.contextTargetId;
+      this.closeContextMenu();
+      if (id) this.deleteItemsWithUndo([id]);
+    });
+
+    // Auth & Dropdown
+    const onAvatarClick = e => {
+      e.stopPropagation();
+      if (!this.currentUser) {
+        this.openAuthModal();
+        return;
+      }
+      const isHidden = this.userProfileDropdown.style.display === "none";
+      if (!isHidden) {
+        this.userProfileDropdown.style.display = "none";
+        return;
+      }
+      const rect = e.currentTarget.getBoundingClientRect();
+      this.userProfileDropdown.style.display = "block";
+      this.userProfileDropdown.style.bottom = `${window.innerHeight - rect.top + 8}px`;
+      this.userProfileDropdown.style.insetInlineStart = `${Math.max(10, Math.min(rect.left, window.innerWidth - 236))}px`;
+    };
+    this.authBtn?.addEventListener("click", onAvatarClick);
+    this.railAuthBtn?.addEventListener("click", onAvatarClick);
+    this.dropdownSettingsBtn?.addEventListener("click", () => { this.userProfileDropdown.style.display = "none"; this.openSettings(); });
+    this.dropdownServerBtn?.addEventListener("click", () => { this.userProfileDropdown.style.display = "none"; this.openSettings(true); });
+    this.dropdownSignOutBtn?.addEventListener("click", async () => {
+      this.userProfileDropdown.style.display = "none";
+      await window.CodevFirebase?.signOut?.().catch(() => {});
+    });
+
+    this.authCloseBtn?.addEventListener("click", () => this.closeAuthModal());
+    this.authModal?.addEventListener("click", e => { if (e.target === this.authModal) this.closeAuthModal(); });
+    this.emailChoiceBtn?.addEventListener("click", () => {
+      this.authChoicePanel.hidden = true;
+      this.authEmailPanel.hidden = false;
+      this.authEmail?.focus();
+    });
+    this.authBackBtn?.addEventListener("click", () => {
+      this.authEmailPanel.hidden = true;
+      this.authChoicePanel.hidden = false;
+    });
+    this.authToggleModeBtn?.addEventListener("click", () => {
+      this.authMode = this.authMode === "signin" ? "signup" : "signin";
+      this.authDisplayName.hidden = this.authMode === "signin";
+      this.authSubmitBtn.textContent = this.t(this.authMode === "signin" ? "signIn" : "signUp");
+      this.authToggleModeBtn.textContent = this.t(this.authMode === "signin" ? "needAccount" : "haveAccount");
+    });
+    this.googleSignInBtn?.addEventListener("click", async () => {
+      try {
+        await window.CodevFirebase?.signInWithGooglePopup();
+        this.closeAuthModal();
+      } catch (err) {
+        this.showAuthError(err?.message || "Google sign-in unavailable here.");
+      }
+    });
+    this.emailAuthForm?.addEventListener("submit", async e => {
+      e.preventDefault();
+      try {
+        if (this.authMode === "signup") {
+          await window.CodevFirebase?.createEmailAccount(this.authEmail.value.trim(), this.authPassword.value, this.authDisplayName.value.trim());
+        } else {
+          await window.CodevFirebase?.signInWithEmail(this.authEmail.value.trim(), this.authPassword.value);
+        }
+        this.closeAuthModal();
+      } catch (err) {
+        this.showAuthError(err?.message || "Authentication failed.");
+      }
+    });
+
+    // Global Outside Close & Keyboard Shortcuts
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#userProfileDropdown, #authBtn, #railAuthBtn")) {
+        if (this.userProfileDropdown) this.userProfileDropdown.style.display = "none";
+      }
+      if (!e.target.closest("#railPopover, #railPinnedBtn, #railCategoriesBtn, #railRecentBtn")) {
+        if (this.railPopover) this.railPopover.hidden = true;
+      }
+      if (!e.target.closest("#urlComposerWrap")) {
+        if (this.urlSuggestDropdown) this.urlSuggestDropdown.hidden = true;
+      }
+      if (!e.target.closest("#itemMenu, .card-menu-btn")) this.closeContextMenu();
+      document.querySelectorAll(".category-nav-item.menu-open").forEach(el => {
+        if (!el.contains(e.target)) {
+          el.classList.remove("menu-open");
+          el.querySelector(".cat-actions-menu")?.setAttribute("hidden", "");
+        }
+      });
+    });
+
+    window.addEventListener("keydown", e => {
+      const typing = e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if (e.key === "Escape") {
+        this.closeSearch(false);
+        this.settingsModal?.classList.remove("active");
+        this.folderModal?.classList.remove("active");
+        this.closeAuthModal();
+        this.closeContextMenu();
+        if (this.railPopover) this.railPopover.hidden = true;
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.code === "Period") {
+        e.preventDefault();
+        focusAndPaste();
+        return;
+      }
+      if (e.altKey && !e.ctrlKey && e.code === "KeyL") {
+        e.preventDefault();
+        this.applyLanguage(this.currentLanguage === "en" ? "ar" : "en", true);
+        return;
+      }
+      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "," || e.code === "Comma")) {
+        e.preventDefault();
+        if (this.settingsModal.classList.contains("active")) this.settingsModal.classList.remove("active");
+        else this.openSettings();
+      }
+    });
+
+    window.addEventListener("focus", () => this.checkClipboardForUrl());
+  }
+
+  initSidebarResize() {
+    if (!this.sidebar || !this.sidebarResizeHandle) return;
+    let dragging = false;
+    this.sidebarResizeHandle.addEventListener("pointerdown", e => {
+      if (window.innerWidth <= 730) return;
+      dragging = true;
+      this.sidebarResizeHandle.setPointerCapture?.(e.pointerId);
+    });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const isRtl = document.documentElement.dir === "rtl";
+      const w = isRtl ? window.innerWidth - e.clientX : e.clientX;
+      const clamped = Math.max(210, Math.min(390, w));
+      document.documentElement.style.setProperty("--sidebar-width", `${clamped}px`);
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+  }
+
+  toggleSidebar(open) {
+    if (window.innerWidth <= 730) {
+      const willOpen = typeof open === "boolean" ? open : !this.sidebar.classList.contains("open");
+      this.sidebar.classList.toggle("open", willOpen);
+      this.sidebarOverlay?.classList.toggle("active", willOpen);
+      return;
+    }
+    const collapse = typeof open === "boolean" ? !open : !document.body.classList.contains("sidebar-collapsed");
+    document.body.classList.toggle("sidebar-collapsed", collapse);
+    localStorage.setItem("codevsave_sidebar_collapsed", String(collapse));
+  }
+
+  getApiBase() {
+    if (this.prefs.apiBase) return this.prefs.apiBase.replace(/\/+$/, "");
+    const { protocol, hostname, origin } = window.location;
+    if ((hostname === "127.0.0.1" || hostname === "localhost") && protocol.startsWith("http")) {
+      return origin;
+    }
+    if (protocol === "file:") {
+      return "http://127.0.0.1:8787";
+    }
+    return "";
+  }
+
+  async checkBackendHealth(showToastFeedback = false) {
+    const base = this.getApiBase();
+    if (!base) {
+      this.backendHealth = { online: false, ffmpegReady: false, version: "" };
+      this.renderBackendStatus(this.t("serverOffline"), false);
+      if (this.backendTestStatus) {
+        this.backendTestStatus.className = "settings-sync-status err";
+        this.backendTestStatus.textContent = this.currentLanguage === "ar"
+          ? "أدخل رابط سيرفر Hugging Face أو شغّل السيرفر المحلي على 127.0.0.1:8787."
+          : "Enter your Hugging Face Space URL or start the local server at 127.0.0.1:8787.";
+      }
+      return false;
+    }
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const res = await fetch(`${base}/api/health`, { signal: ctrl.signal });
+      clearTimeout(timer);
+      const data = await res.json();
+      if (res.ok && data?.ok) {
+        this.backendHealth = { online: true, ffmpegReady: Boolean(data.ffmpegReady), version: data.ytdlpVersion || "" };
+        this.renderBackendStatus(`${this.t("serverOnline")}`, true);
+        if (this.backendTestStatus) {
+          this.backendTestStatus.className = "settings-sync-status ok";
+          this.backendTestStatus.textContent = `Connected — yt-dlp ${data.ytdlpVersion || "ready"} • ffmpeg ${data.ffmpegReady ? "OK" : "missing"}`;
+        }
+        if (showToastFeedback) this.showToast(this.t("serverOnline"));
+        return true;
+      }
+    } catch {}
+    this.backendHealth = { online: false, ffmpegReady: false, version: "" };
+    this.renderBackendStatus(this.t("serverOffline"), false);
+    if (this.backendTestStatus) {
+      this.backendTestStatus.className = "settings-sync-status err";
+      this.backendTestStatus.textContent = this.currentLanguage === "ar"
+        ? "تعذر الاتصال بالسيرفر. تأكد من تشغيل Start CodevSave.bat أو صحة الرابط."
+        : "Cannot reach backend server. Ensure Start CodevSave.bat is running or verify URL.";
+    }
+    return false;
+  }
+
+  renderBackendStatus(label, online) {
+    if (this.backendStatusLabel) {
+      this.backendStatusLabel.dataset.i18n = online ? "serverOnline" : "serverOffline";
+      this.backendStatusLabel.textContent = label;
+    }
+    if (this.backendStatusDot) {
+      this.backendStatusDot.classList.toggle("online", Boolean(online));
+      this.backendStatusDot.classList.toggle("offline", !online);
+    }
+  }
+
+  async checkClipboardForUrl() {
+    if (!this.prefs.clipboardDetect || !navigator.clipboard?.readText || !document.hasFocus()) return;
+    try {
+      if (navigator.permissions?.query) {
+        const perm = await navigator.permissions.query({ name: "clipboard-read" });
+        if (perm.state !== "granted") return;
+      } else {
+        return;
+      }
+      const txt = (await navigator.clipboard.readText()).trim();
+      if (/^https?:\/\/\S+$/i.test(txt) && txt !== (this.urlInput?.value || "").trim()) {
+        this.clipboardDetectPill.dataset.clipUrl = txt;
+        this.clipboardDetectText.textContent = `${this.t("clipboardFound")}`;
+        this.clipboardDetectPill.hidden = false;
+      }
+    } catch {}
+  }
+
+  async pasteFromClipboard(silentIfBlocked = false) {
+    if (!navigator.clipboard?.readText) {
+      if (!silentIfBlocked) this.showToast(this.t("pastePermissionErr"));
+      return;
+    }
+    try {
+      const txt = (await navigator.clipboard.readText()).trim();
+      if (txt) {
+        this.urlInput.value = txt;
+        if (this.clearUrlBtn) this.clearUrlBtn.hidden = false;
+        this.clipboardDetectPill.hidden = true;
+        if (/^https?:\/\/\S+/i.test(txt)) {
+          this.inspectUrl(txt);
+        }
+      }
+    } catch {
+      if (!silentIfBlocked) this.showToast(this.t("pastePermissionErr"));
+    }
+  }
+
+  async inspectUrl(rawUrl) {
+    const url = (rawUrl || "").trim();
+    if (!url) {
+      this.urlInput?.focus();
+      return;
+    }
+    const base = this.getApiBase();
+    if (!base) {
+      this.showToast(this.t("serverOffline"));
+      this.openSettings(true);
+      return;
+    }
+
+    this.inspectBtn.disabled = true;
+    const origBtnHtml = this.inspectBtn.innerHTML;
+    this.inspectBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>${this.escapeHtml(this.t("inspecting"))}</span>`;
+
+    try {
+      const res = await fetch(`${base}/api/inspect`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.detail || "Extraction failed");
+      }
+
+      this.activeInspection = data;
+      const vidCount = data.formats?.video?.length || 0;
+      const audCount = data.formats?.audio?.length || 0;
+      if (this.prefs.defaultQuality === "audio" && audCount) this.activeFormatTab = "audio";
+      else if (vidCount) this.activeFormatTab = "video";
+      else if (audCount) this.activeFormatTab = "audio";
+      else this.activeFormatTab = "image";
+
+      if (this.prefs.autoSave) {
+        this.ensureSavedRecord(data);
+      }
+      this.renderResultCard(data);
+    } catch (err) {
+      this.showToast(err?.message || "Could not inspect this URL");
+    } finally {
+      this.inspectBtn.disabled = false;
+      this.inspectBtn.innerHTML = origBtnHtml;
+    }
+  }
+
+  formatDuration(sec) {
+    if (!sec || sec <= 0) return "";
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = Math.floor(sec % 60);
+    const pad = n => String(n).padStart(2, "0");
+    return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+  }
+
+  formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return "";
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  resolveThumbUrl(rawProxy, rawOrig) {
+    const base = this.getApiBase();
+    if (rawProxy && rawProxy.startsWith("/") && base) return `${base}${rawProxy}`;
+    return rawOrig || rawProxy || "";
+  }
+
+  renderResultCard(data) {
+    if (!this.resultCard || !data) return;
+    this.resultCard.hidden = false;
+    const thumbSrc = this.resolveThumbUrl(data.thumbnailProxy, data.thumbnail);
+    this.resultThumb.src = thumbSrc || "logo.svg";
+    this.resultThumb.onerror = () => { this.resultThumb.src = "logo.svg"; };
+
+    const dur = this.formatDuration(data.duration);
+    this.resultDuration.textContent = dur;
+    this.resultDuration.hidden = !dur;
+    this.resultPlatform.textContent = data.platform || "Web";
+    this.resultTitle.textContent = data.title || "Untitled Media";
+    this.resultAuthor.textContent = data.author || data.platform || "";
+
+    const existing = this.items.find(i => i.url === data.url);
+    this.syncResultCardButtons(existing || null);
+
+    if (this.resultCollectionSelect) {
+      this.resultCollectionSelect.innerHTML = this.collections
+        .map(c => `<option value="${this.escapeHtml(c)}">${this.escapeHtml(c)}</option>`)
+        .join("");
+      this.resultCollectionSelect.value = existing?.collection || (this.collections.includes(this.currentFilter) ? this.currentFilter : this.collections[0]);
+    }
+
+    this.renderFormatTabs();
+    this.renderQualityList();
+    this.resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  syncResultCardButtons(item) {
+    const starred = Boolean(item?.starred);
+    const pinned = Boolean(item?.pinned);
+    this.resultStarIcon.className = starred ? "fa-solid fa-star" : "fa-regular fa-star";
+    this.resultStarBtn.classList.toggle("active", starred);
+    this.resultPinBtn.classList.toggle("active", pinned);
+  }
+
+  renderFormatTabs() {
+    this.formatTabs?.querySelectorAll("[data-kind]").forEach(btn => {
+      const kind = btn.dataset.kind;
+      const count = this.activeInspection?.formats?.[kind]?.length || 0;
+      btn.classList.toggle("active", kind === this.activeFormatTab);
+      btn.hidden = count === 0 && kind !== this.activeFormatTab;
+    });
+  }
+
+  renderQualityList() {
+    if (!this.qualityList || !this.activeInspection) return;
+    const list = this.activeInspection.formats?.[this.activeFormatTab] || [];
+    this.qualityList.innerHTML = "";
+
+    if (!list.length) {
+      const empty = document.createElement("div");
+      empty.className = "quality-note";
+      empty.style.padding = "14px";
+      empty.textContent = this.t("noStreams");
+      this.qualityList.appendChild(empty);
+      return;
+    }
+
+    const prefHeight = Number(this.prefs.defaultQuality);
+    list.forEach((opt, idx) => {
+      const isPref = (this.activeFormatTab === "video" && opt.height === prefHeight) || (idx === 0 && !prefHeight);
+      const row = document.createElement("div");
+      row.className = `quality-row ${isPref ? "is-preferred" : ""}`;
+      const sizeStr = this.formatBytes(opt.sizeBytes);
+      row.innerHTML = `
+        <div class="quality-info">
+          <span class="quality-badge">${this.escapeHtml(opt.label)}</span>
+          <span class="quality-note">${this.escapeHtml((opt.ext || "").toUpperCase())}${opt.note ? ` • ${this.escapeHtml(opt.note)}` : ""}</span>
+          ${sizeStr ? `<span class="quality-size">${sizeStr}</span>` : ""}
+        </div>
+        <button type="button" class="quality-download-btn">
+          <i class="fa-solid fa-download" aria-hidden="true"></i>
+          <span>${this.escapeHtml(this.t("download"))}</span>
+        </button>
+      `;
+      row.querySelector(".quality-download-btn").addEventListener("click", () => this.triggerDownload(this.activeInspection, opt));
+      this.qualityList.appendChild(row);
+    });
+  }
+
+  triggerDownload(media, opt) {
+    const base = this.getApiBase();
+    if (!base) {
+      this.showToast(this.t("serverOffline"));
+      return;
+    }
+    this.showToast(this.t("preparingDownload"));
+    const params = new URLSearchParams({
+      url: media.url,
+      kind: opt.kind || "video",
+      format_id: opt.formatId || "",
+      ext: opt.ext || "mp4",
+      title: media.title || "CodevSave_Media"
+    });
+    if (opt.height || opt.bitrate) {
+      params.set("quality", String(opt.height || opt.bitrate));
+    }
+    const dlUrl = `${base}/api/download?${params.toString()}`;
+    const a = document.createElement("a");
+    a.href = dlUrl;
+    a.download = "";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => a.remove(), 2000);
+  }
+
+  ensureSavedRecord(data) {
+    const existing = this.items.find(i => i.url === data.url);
+    const col = this.resultCollectionSelect?.value || this.suggestCollection(data);
+    const now = new Date().toISOString();
+    const primaryType = (data.formats?.video?.length ? "video" : (data.formats?.audio?.length ? "audio" : "image"));
+    if (existing) {
+      existing.title = data.title || existing.title;
+      existing.author = data.author || existing.author;
+      existing.platform = data.platform || existing.platform;
+      existing.duration = data.duration ?? existing.duration;
+      existing.thumbnail = data.thumbnail || existing.thumbnail;
+      existing.thumbnailProxy = data.thumbnailProxy || existing.thumbnailProxy;
+      existing.mediaType = primaryType;
+      existing.formats = data.formats || existing.formats;
+      existing.updatedAt = now;
+      this.persistItems();
+      this.renderAll();
+      return existing;
+    }
+    const record = {
+      id: `save_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      url: data.url,
+      title: data.title || "Untitled Media",
+      author: data.author || data.platform || "Web",
+      platform: data.platform || "Web",
+      duration: data.duration || null,
+      thumbnail: data.thumbnail || null,
+      thumbnailProxy: data.thumbnailProxy || null,
+      mediaType: primaryType,
+      formats: data.formats || null,
+      collection: col || "General",
+      starred: false,
+      pinned: false,
+      createdAt: now,
+      updatedAt: now
+    };
+    this.items.unshift(record);
+    this.persistItems();
+    this.renderAll();
+    return record;
+  }
+
+  openItemInInspector(id) {
+    const item = this.items.find(i => i.id === id);
+    if (!item) return;
+    if (this.urlInput) {
+      this.urlInput.value = item.url;
+      if (this.clearUrlBtn) this.clearUrlBtn.hidden = false;
+    }
+    if (item.formats) {
+      this.activeInspection = {
+        url: item.url,
+        platform: item.platform,
+        title: item.title,
+        author: item.author,
+        duration: item.duration,
+        thumbnail: item.thumbnail,
+        thumbnailProxy: item.thumbnailProxy,
+        formats: item.formats
+      };
+      this.activeFormatTab = item.formats.video?.length ? "video" : (item.formats.audio?.length ? "audio" : "image");
+      this.renderResultCard(this.activeInspection);
+    } else {
+      this.inspectUrl(item.url);
+    }
+  }
+
+  toggleStar(id) {
+    const item = this.items.find(i => i.id === id);
+    if (!item) return;
+    item.starred = !item.starred;
+    item.updatedAt = new Date().toISOString();
+    this.persistItems();
+    this.renderAll();
+  }
+
+  togglePin(id) {
+    const item = this.items.find(i => i.id === id);
+    if (!item) return;
+    item.pinned = !item.pinned;
+    item.updatedAt = new Date().toISOString();
+    this.persistItems();
+    this.renderAll();
+  }
+
+  deleteItemsWithUndo(ids) {
+    const idSet = new Set(ids);
+    const removed = this.items.filter(i => idSet.has(i.id));
+    if (!removed.length) return;
+    this.items = this.items.filter(i => !idSet.has(i.id));
+    this.persistItems();
+    if (this.currentUser?.uid) {
+      removed.forEach(r => window.CodevFirebase?.deleteRecord(this.currentUser.uid, r.id).catch(() => {}));
+    }
+    this.renderAll();
+    this.showToast(this.t("deletedToast"), {
+      duration: 4500,
+      undo: () => {
+        this.items = [...removed, ...this.items];
+        this.persistItems();
+        this.renderAll();
+      }
+    });
+  }
+
+  setFilter(filter) {
+    this.currentFilter = filter;
+    localStorage.setItem("codevsave_filter", filter);
+    if (window.innerWidth <= 730) this.toggleSidebar(false);
+    this.renderAll();
+  }
+
+  getFilteredItems() {
+    let list = [...this.items];
+    if (this.currentFilter === "starred") list = list.filter(i => i.starred);
+    else if (this.currentFilter === "pinned") list = list.filter(i => i.pinned);
+    else if (this.currentFilter !== "all") list = list.filter(i => i.collection === this.currentFilter);
+
+    if (this.typeFilter !== "all") {
+      list = list.filter(i => (i.mediaType || "video") === this.typeFilter);
+    }
+    if (this.searchQuery) {
+      list = list.filter(i =>
+        (i.title || "").toLowerCase().includes(this.searchQuery) ||
+        (i.author || "").toLowerCase().includes(this.searchQuery) ||
+        (i.url || "").toLowerCase().includes(this.searchQuery)
+      );
+    }
+    list.sort((a, b) => {
+      if (Boolean(a.pinned) !== Boolean(b.pinned)) return b.pinned ? 1 : -1;
+      return new Date(b.updatedAt || b.createdAt) - new Date(a.updatedAt || a.createdAt);
+    });
+    return list;
+  }
+
+  renderAll() {
+    this.renderCounts();
+    this.renderCollectionsNav();
+    this.renderRecentNav();
+    this.renderGrid();
+  }
+
+  renderCounts() {
+    if (this.countAll) this.countAll.textContent = String(this.items.length);
+    if (this.countStarred) this.countStarred.textContent = String(this.items.filter(i => i.starred).length);
+    if (this.countPinned) this.countPinned.textContent = String(this.items.filter(i => i.pinned).length);
+
+    this.navAllBtn?.classList.toggle("active", this.currentFilter === "all");
+    this.navStarredBtn?.classList.toggle("active", this.currentFilter === "starred");
+    this.navPinnedBtn?.classList.toggle("active", this.currentFilter === "pinned");
+    this.railAllBtn?.classList.toggle("active", this.currentFilter === "all");
+    this.railPinnedBtn?.classList.toggle("active", this.currentFilter === "pinned");
+    this.railCategoriesBtn?.classList.toggle("active", this.collections.includes(this.currentFilter));
+
+    if (this.currentFilter === "starred") {
+      this.currentViewTitle.textContent = this.t("starred");
+      this.currentViewSubtitle.textContent = this.t("starredSubtitle");
+    } else if (this.currentFilter === "pinned") {
+      this.currentViewTitle.textContent = this.t("pinned");
+      this.currentViewSubtitle.textContent = this.t("pinnedSubtitle");
+    } else if (this.currentFilter === "all") {
+      this.currentViewTitle.textContent = this.t("allSaves");
+      this.currentViewSubtitle.textContent = this.t("allSavesSubtitle");
+    } else {
+      this.currentViewTitle.textContent = this.currentFilter;
+      this.currentViewSubtitle.textContent = this.t("collections");
+    }
+  }
+
+  renderCollectionsNav() {
+    if (!this.categoriesNav) return;
+    this.categoriesNav.innerHTML = "";
+    this.collections.forEach(cat => {
+      const count = this.items.filter(i => i.collection === cat).length;
+      const row = document.createElement("div");
+      row.className = `nav-item category-nav-item ${this.currentFilter === cat ? "active" : ""}`;
+      row.innerHTML = `
+        <div class="category-nav-left" title="${this.escapeHtml(cat)}">
+          <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          <span>${this.escapeHtml(cat)}</span>
+        </div>
+        <div class="category-nav-right">
+          <span class="counter">${count}</span>
+          <button type="button" class="cat-menu-toggle" aria-label="Options"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+          <div class="cat-actions-menu" hidden>
+            <button type="button" class="cat-action-btn edit-cat"><i class="fa-solid fa-pen"></i><span>${this.currentLanguage === "ar" ? "تعديل" : "Rename"}</span></button>
+            <button type="button" class="cat-action-btn delete-cat"><i class="fa-solid fa-trash-can"></i><span>${this.t("delete")}</span></button>
+          </div>
+        </div>
+      `;
+      row.addEventListener("click", e => {
+        if (e.target.closest(".cat-menu-toggle, .cat-actions-menu")) return;
+        this.setFilter(cat);
+      });
+      row.querySelector(".cat-menu-toggle").addEventListener("click", e => {
+        e.stopPropagation();
+        const menu = row.querySelector(".cat-actions-menu");
+        const isOpen = row.classList.toggle("menu-open");
+        menu.hidden = !isOpen;
+      });
+      row.querySelector(".edit-cat").addEventListener("click", e => {
+        e.stopPropagation();
+        row.classList.remove("menu-open");
+        row.querySelector(".cat-actions-menu").hidden = true;
+        this.openFolderModal("rename", cat);
+      });
+      row.querySelector(".delete-cat").addEventListener("click", e => {
+        e.stopPropagation();
+        if (this.collections.length <= 1) return;
+        this.collections = this.collections.filter(c => c !== cat);
+        if (this.currentFilter === cat) this.currentFilter = "all";
+        this.saveLocalJson("codevsave_collections", this.collections);
+        this.syncCloudSettings();
+        this.renderAll();
+      });
+      this.categoriesNav.appendChild(row);
+    });
+  }
+
+  renderRecentNav() {
+    if (!this.recentNav) return;
+    this.recentNav.innerHTML = "";
+    this.items.slice(0, 5).forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "recent-note-item";
+      btn.innerHTML = `<svg class="codev-ui-svg" style="width:15px;height:15px;flex:0 0 15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg><span>${this.escapeHtml(item.title || item.url)}</span>`;
+      btn.addEventListener("click", () => {
+        this.openItemInInspector(item.id);
+        if (window.innerWidth <= 730) this.toggleSidebar(false);
+      });
+      this.recentNav.appendChild(btn);
+    });
+  }
+
+  renderGrid() {
+    const list = this.getFilteredItems();
+    if (this.toggleSelectBtn) {
+      this.toggleSelectBtn.hidden = this.items.length === 0;
+      this.toggleSelectBtn.classList.toggle("active", this.isSelectMode);
+    }
+    if (this.bulkSelectBar) {
+      this.bulkSelectBar.hidden = !this.isSelectMode;
+      this.bulkCount.textContent = this.currentLanguage === "ar"
+        ? `تم تحديد ${this.selectedIds.size}`
+        : `${this.selectedIds.size} selected`;
+    }
+
+    if (!this.savesGrid) return;
+    this.savesGrid.innerHTML = "";
+
+    if (!list.length) {
+      this.emptyState.style.display = "flex";
+      this.emptyTitle.textContent = this.searchQuery ? this.t("emptySearchTitle") : this.t("emptyTitle");
+      this.emptyDesc.textContent = this.searchQuery ? this.t("emptySearchDesc") : this.t("emptyDesc");
+      return;
+    }
+    this.emptyState.style.display = "none";
+
+    list.forEach(item => {
+      const card = document.createElement("article");
+      card.className = `save-card ${this.selectedIds.has(item.id) ? "is-selected" : ""}`;
+      const thumbSrc = this.resolveThumbUrl(item.thumbnailProxy, item.thumbnail);
+      const dur = this.formatDuration(item.duration);
+      const dateStr = new Date(item.updatedAt || item.createdAt).toLocaleDateString(this.currentLanguage === "ar" ? "ar-EG" : "en-US", { month: "short", day: "numeric" });
+      card.innerHTML = `
+        <div class="save-card-thumb">
+          ${thumbSrc ? `<img src="${this.escapeHtml(thumbSrc)}" alt="${this.escapeHtml(item.title)}" loading="lazy" />` : `<div class="save-card-thumb-fallback"><img src="logo.svg" alt="CodevSave" /></div>`}
+          <span class="save-card-brand-mark"><img src="logo.svg" alt="" /></span>
+          <span class="save-card-platform">${this.escapeHtml(item.platform || "Web")}</span>
+          ${dur ? `<span class="save-card-duration">${dur}</span>` : ""}
+        </div>
+        <div class="save-card-body">
+          <div class="save-card-top">
+            <div class="save-card-title">${this.escapeHtml(item.title || item.url)}</div>
+            <div class="save-card-actions">
+              <button type="button" class="star-btn ${item.starred ? "starred" : ""}" title="Star"><i class="${item.starred ? "fa-solid" : "fa-regular"} fa-star"></i></button>
+              <button type="button" class="card-menu-btn" title="Options"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+            </div>
+          </div>
+          <div class="save-card-meta"><span>${this.escapeHtml(item.author || item.platform || "")}</span></div>
+          <div class="save-card-footer">
+            <span class="save-card-folder">${this.escapeHtml(item.collection || "General")}</span>
+            <span>${dateStr}${item.pinned ? ` • <svg class="codev-ui-svg" style="width:13px;height:13px;color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>` : ""}</span>
+          </div>
+        </div>
+      `;
+
+      const thumbImg = card.querySelector(".save-card-thumb img");
+      if (thumbImg) {
+        thumbImg.addEventListener("error", () => { thumbImg.replaceWith(Object.assign(document.createElement("div"), { className: "save-card-thumb-fallback", innerHTML: '<img src="logo.svg" alt="CodevSave" />' })); }, { once: true });
+      }
+      const thumbWrap = card.querySelector(".save-card-thumb");
+      if ((item.mediaType || "video") === "video" && thumbWrap) {
+        let hoverTimer = null;
+        let previewVideo = null;
+        card.addEventListener("mouseenter", () => {
+          const apiBase = this.getApiBase();
+          if (!apiBase || window.matchMedia?.("(hover: none)").matches) return;
+          hoverTimer = setTimeout(async () => {
+            try {
+              let streamUrl = this._previewUrlCache.get(item.url);
+              if (!streamUrl) {
+                const res = await fetch(`${apiBase}/api/preview_url?url=${encodeURIComponent(item.url)}`);
+                if (!res.ok) return;
+                const payload = await res.json();
+                streamUrl = payload?.streamUrl;
+                if (streamUrl) this._previewUrlCache.set(item.url, streamUrl);
+              }
+              if (!streamUrl || !card.matches(":hover")) return;
+              previewVideo = document.createElement("video");
+              previewVideo.className = "save-card-preview-video";
+              previewVideo.src = streamUrl;
+              previewVideo.muted = true;
+              previewVideo.loop = true;
+              previewVideo.playsInline = true;
+              previewVideo.autoplay = true;
+              previewVideo.addEventListener("canplay", () => previewVideo?.classList.add("is-playing"), { once: true });
+              previewVideo.addEventListener("error", () => previewVideo?.remove(), { once: true });
+              thumbWrap.appendChild(previewVideo);
+              previewVideo.play().catch(() => {});
+            } catch {}
+          }, 340);
+        });
+        card.addEventListener("mouseleave", () => {
+          clearTimeout(hoverTimer);
+          if (previewVideo) {
+            previewVideo.pause();
+            previewVideo.src = "";
+            previewVideo.remove();
+            previewVideo = null;
+          }
+        });
+      }
+      card.querySelector(".star-btn").addEventListener("click", e => { e.stopPropagation(); this.toggleStar(item.id); });
+      card.querySelector(".card-menu-btn").addEventListener("click", e => { e.stopPropagation(); this.openContextMenu(e, item.id); });
+      card.addEventListener("contextmenu", e => { e.preventDefault(); this.openContextMenu(e, item.id); });
+      card.addEventListener("click", () => {
+        if (this.isSelectMode) {
+          if (this.selectedIds.has(item.id)) this.selectedIds.delete(item.id);
+          else this.selectedIds.add(item.id);
+          this.renderGrid();
+        } else {
+          this.openItemInInspector(item.id);
+        }
+      });
+      this.savesGrid.appendChild(card);
+    });
+  }
+
+  openContextMenu(e, id) {
+    this.contextTargetId = id;
+    const item = this.items.find(i => i.id === id);
+    if (this.ctxPinLabel) this.ctxPinLabel.textContent = this.t(item?.pinned ? "unpin" : "pin");
+    this.itemMenu.hidden = false;
+    const x = Math.min(e.clientX, window.innerWidth - 200);
+    const y = Math.min(e.clientY, window.innerHeight - 170);
+    this.itemMenu.style.left = `${Math.max(8, x)}px`;
+    this.itemMenu.style.top = `${Math.max(8, y)}px`;
+  }
+
+  closeContextMenu() {
+    if (this.itemMenu) this.itemMenu.hidden = true;
+    this.contextTargetId = null;
+  }
+
+  openRailPopover(mode, anchorBtn) {
+    if (!this.railPopover || !anchorBtn) return;
+    if (!this.railPopover.hidden && this.railPopover.dataset.mode === mode) {
+      this.railPopover.hidden = true;
+      return;
+    }
+    this.railPopover.dataset.mode = mode;
+    this.railPopover.innerHTML = `<div class="rail-popover-title">${this.escapeHtml(mode === "pinned" ? this.t("pinned") : mode === "categories" ? this.t("collections") : this.t("recentSaves"))}</div>`;
+
+    const addItem = (label, onClick) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rail-popover-item";
+      btn.innerHTML = `<span class="rail-popover-label">${this.escapeHtml(label)}</span>`;
+      btn.addEventListener("click", () => { this.railPopover.hidden = true; onClick(); });
+      this.railPopover.appendChild(btn);
+    };
+
+    if (mode === "categories") {
+      this.collections.forEach(cat => addItem(cat, () => this.setFilter(cat)));
+    } else if (mode === "pinned") {
+      const pinned = this.items.filter(i => i.pinned);
+      if (!pinned.length) addItem(this.currentLanguage === "ar" ? "لا توجد عناصر مثبتة" : "No pinned links", () => {});
+      else pinned.forEach(i => addItem(i.title || i.url, () => this.openItemInInspector(i.id)));
+    } else {
+      const rec = this.items.slice(0, 6);
+      if (!rec.length) addItem(this.t("emptyTitle"), () => {});
+      else rec.forEach(i => addItem(i.title || i.url, () => this.openItemInInspector(i.id)));
+    }
+
+    const rect = anchorBtn.getBoundingClientRect();
+    this.railPopover.hidden = false;
+    this.railPopover.style.top = `${Math.min(rect.top, window.innerHeight - 280)}px`;
+    if (document.documentElement.dir === "rtl") {
+      this.railPopover.style.right = `${window.innerWidth - rect.left + 8}px`;
+      this.railPopover.style.left = "auto";
+    } else {
+      this.railPopover.style.left = `${rect.right + 8}px`;
+      this.railPopover.style.right = "auto";
+    }
+  }
+
+  openFolderModal(mode, original = null) {
+    this.folderModalMode = mode;
+    this.folderTargetOriginal = original;
+    this.folderModalTitle.textContent = mode === "rename"
+      ? (this.currentLanguage === "ar" ? "إعادة تسمية المجموعة" : "Rename Collection")
+      : (this.currentLanguage === "ar" ? "مجموعة جديدة" : "New Collection");
+    this.folderNameInput.value = original || "";
+    this.folderModal.classList.add("active");
+    requestAnimationFrame(() => this.folderNameInput.focus());
+  }
+
+  submitFolderModal() {
+    const name = (this.folderNameInput.value || "").trim();
+    if (!name) return;
+    if (this.folderModalMode === "rename" && this.folderTargetOriginal) {
+      const idx = this.collections.indexOf(this.folderTargetOriginal);
+      if (idx !== -1 && !this.collections.includes(name)) {
+        this.collections[idx] = name;
+        this.items.forEach(i => { if (i.collection === this.folderTargetOriginal) i.collection = name; });
+        if (this.currentFilter === this.folderTargetOriginal) this.currentFilter = name;
+      }
+    } else if (!this.collections.includes(name)) {
+      this.collections.push(name);
+    }
+    this.saveLocalJson("codevsave_collections", this.collections);
+    this.persistItems();
+    this.syncCloudSettings();
+    this.folderModal.classList.remove("active");
+    this.renderAll();
+  }
+
+  openSearch() {
+    if (window.innerWidth <= 730) this.toggleSidebar(false);
+    this.searchModal.classList.add("active");
+    this.searchModal.setAttribute("aria-hidden", "false");
+    this.searchInput.value = this.searchQuery;
+    if (this.clearSearchBtn) this.clearSearchBtn.hidden = !this.searchQuery;
+    this.renderSearchResults();
+    requestAnimationFrame(() => this.searchInput.focus());
+  }
+
+  closeSearch(clearQuery = false) {
+    if (clearQuery) {
+      this.searchQuery = "";
+      if (this.searchInput) this.searchInput.value = "";
+      if (this.clearSearchBtn) this.clearSearchBtn.hidden = true;
+      this.renderGrid();
+    }
+    this.searchModal?.classList.remove("active");
+    this.searchModal?.setAttribute("aria-hidden", "true");
+  }
+
+  renderSearchResults() {
+    if (!this.searchResults) return;
+    const q = this.searchQuery;
+    this.searchResultsTitle.textContent = q ? (this.currentLanguage === "ar" ? "النتائج" : "Results") : this.t("recentSaves");
+    const matches = this.items.filter(i => !q || (i.title || "").toLowerCase().includes(q) || (i.url || "").toLowerCase().includes(q) || (i.author || "").toLowerCase().includes(q)).slice(0, 10);
+    this.searchResults.innerHTML = "";
+    if (!matches.length) {
+      this.searchResults.innerHTML = `<div style="padding:12px;color:var(--text-subtle);font-size:0.83rem;">${this.escapeHtml(this.t("emptySearchTitle"))}</div>`;
+      return;
+    }
+    matches.forEach(item => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "search-result-item";
+      const dateStr = new Date(item.updatedAt || item.createdAt).toLocaleDateString(this.currentLanguage === "ar" ? "ar-EG" : "en-US", { month: "short", day: "numeric" });
+      btn.innerHTML = `
+        <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m5 12 7 7 7-7"/></svg>
+        <span class="search-result-main"><span class="search-result-title">${this.escapeHtml(item.title || item.url)}</span></span>
+        <span class="search-result-date">${dateStr}</span>
+      `;
+      btn.addEventListener("click", () => { this.closeSearch(false); this.openItemInInspector(item.id); });
+      this.searchResults.appendChild(btn);
+    });
+  }
+
+  openSettings(focusServer = false) {
+    if (this.settingDefaultQuality) this.settingDefaultQuality.value = this.prefs.defaultQuality || "1080";
+    if (this.settingAutoSave) this.settingAutoSave.checked = Boolean(this.prefs.autoSave);
+    if (this.settingClipboardDetect) this.settingClipboardDetect.checked = Boolean(this.prefs.clipboardDetect);
+    if (this.settingApiBase) this.settingApiBase.value = this.prefs.apiBase || "";
+    this.settingsModal?.classList.add("active");
+    if (focusServer) requestAnimationFrame(() => this.settingApiBase?.focus());
+  }
+
+  applyLanguage(lang, sync = true) {
+    this.currentLanguage = lang === "ar" ? "ar" : "en";
+    localStorage.setItem("codevsave_lang", this.currentLanguage);
+    document.documentElement.lang = this.currentLanguage;
+    document.documentElement.dir = this.currentLanguage === "ar" ? "rtl" : "ltr";
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const val = this.t(el.dataset.i18n);
+      if (val) el.textContent = val;
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+      const val = this.t(el.dataset.i18nPlaceholder);
+      if (val) el.placeholder = val;
+    });
+    this.updateHeroGreeting();
+    this.renderCounts();
+    if (sync) this.syncCloudSettings();
+  }
+
+  applyTheme(theme, sync = true) {
+    this.currentTheme = theme === "light" ? "light" : "dark";
+    localStorage.setItem("codevsave_theme", this.currentTheme);
+    document.body.dataset.theme = this.currentTheme;
+    if (sync) this.syncCloudSettings();
+  }
+
+  updateHeroGreeting() {
+    if (!this.heroTitle) return;
+    if (this.currentUser?.displayName) {
+      const first = this.currentUser.displayName.split(" ")[0];
+      this.heroTitle.textContent = this.currentLanguage === "ar"
+        ? `إيه اللي حابب تحفظه يا ${first}؟`
+        : `What would you like to save, ${first}?`;
+    } else {
+      this.heroTitle.textContent = this.t("heroTitle");
+    }
+  }
+
+  openAuthModal() {
+    if (this.authErrorMsg) this.authErrorMsg.hidden = true;
+    this.authChoicePanel.hidden = false;
+    this.authEmailPanel.hidden = true;
+    this.authModal.style.display = "grid";
+  }
+
+  closeAuthModal() {
+    if (this.authModal) this.authModal.style.display = "none";
+  }
+
+  showAuthError(msg) {
+    if (!this.authErrorMsg) return;
+    this.authErrorMsg.textContent = msg;
+    this.authErrorMsg.hidden = false;
+  }
+
+  setupFirebaseListeners() {
+    window.addEventListener("codev:firebase-auth", async ev => {
+      const user = ev.detail;
+      this.currentUser = user;
+      if (this.unsubscribeCloud) { this.unsubscribeCloud(); this.unsubscribeCloud = null; }
+
+      if (!user) {
+        if (this.authName) this.authName.textContent = this.t("signIn");
+        if (this.authStatus) this.authStatus.textContent = this.t("localOnly");
+        if (this.authAvatar) this.authAvatar.innerHTML = '<i class="fa-solid fa-user"></i>';
+        if (this.railAuthBtn) this.railAuthBtn.innerHTML = '<i class="fa-solid fa-user"></i>';
+        if (this.dropdownAuthDivider) this.dropdownAuthDivider.hidden = true;
+        if (this.dropdownSignOutBtn) this.dropdownSignOutBtn.hidden = true;
+        this.updateHeroGreeting();
+        return;
+      }
+
+      const name = user.displayName || user.email?.split("@")[0] || "User";
+      if (this.authName) this.authName.textContent = name;
+      if (this.authStatus) this.authStatus.textContent = this.t("syncedCloud");
+      if (this.dropdownUserName) this.dropdownUserName.textContent = name;
+      if (this.dropdownUserEmail) this.dropdownUserEmail.textContent = user.email || "";
+      if (this.dropdownAuthDivider) this.dropdownAuthDivider.hidden = false;
+      if (this.dropdownSignOutBtn) this.dropdownSignOutBtn.hidden = false;
+
+      const avatarHtml = user.photoURL
+        ? `<img src="${this.escapeHtml(user.photoURL)}" alt="" />`
+        : `<span>${this.escapeHtml(name.charAt(0).toUpperCase())}</span>`;
+      if (this.authAvatar) this.authAvatar.innerHTML = avatarHtml;
+      if (this.railAuthBtn) this.railAuthBtn.innerHTML = avatarHtml;
+      this.updateHeroGreeting();
+
+      try {
+        const cloud = await window.CodevFirebase?.loadAccount(user.uid);
+        if (cloud?.records?.length) {
+          this.mergeCloudRecords(cloud.records);
+        } else if (this.items.length) {
+          await window.CodevFirebase?.saveRecords(user.uid, this.items);
+        }
+        if (cloud?.settings) this.applyCloudSettings(cloud.settings);
+
+        this.unsubscribeCloud = window.CodevFirebase?.watchAccount(user.uid, {
+          onRecords: records => this.mergeCloudRecords(records),
+          onSettings: settings => this.applyCloudSettings(settings)
+        });
+      } catch {}
+    });
+  }
+
+  mergeCloudRecords(cloudRecords) {
+    if (!Array.isArray(cloudRecords)) return;
+    const map = new Map();
+    [...this.items, ...cloudRecords].forEach(r => {
+      if (!r?.id) return;
+      const prev = map.get(r.id);
+      if (!prev || new Date(r.updatedAt || r.createdAt) >= new Date(prev.updatedAt || prev.createdAt)) {
+        map.set(r.id, r);
+      }
+    });
+    this.items = [...map.values()];
+    this.saveLocalJson("codevsave_items", this.items);
+    this.renderAll();
+  }
+
+  applyCloudSettings(settings) {
+    if (!settings) return;
+    if (settings.language && settings.language !== this.currentLanguage) this.applyLanguage(settings.language, false);
+    if (settings.theme && settings.theme !== this.currentTheme) this.applyTheme(settings.theme, false);
+    if (Array.isArray(settings.collections) && settings.collections.length) {
+      this.collections = settings.collections;
+      this.saveLocalJson("codevsave_collections", this.collections);
+    }
+    if (settings.prefs) {
+      this.prefs = { ...this.prefs, ...settings.prefs };
+      this.saveLocalJson("codevsave_prefs", this.prefs);
+    }
+    this.renderAll();
+  }
+
+  persistItems() {
+    this.saveLocalJson("codevsave_items", this.items);
+    if (this.currentUser?.uid && this.items.length) {
+      window.CodevFirebase?.saveRecords(this.currentUser.uid, this.items.slice(0, 30)).catch(() => {});
+    }
+  }
+
+  syncCloudSettings() {
+    if (!this.currentUser?.uid) return;
+    window.CodevFirebase?.saveSettings(this.currentUser.uid, {
+      language: this.currentLanguage,
+      theme: this.currentTheme,
+      collections: this.collections,
+      prefs: this.prefs
+    }).catch(() => {});
+  }
+
+  showToast(message, opts = {}) {
+    if (!this.toastContainer) return;
+    const duration = opts.duration || 3600;
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    const textSpan = document.createElement("span");
+    textSpan.textContent = message;
+    toast.appendChild(textSpan);
+
+    if (typeof opts.undo === "function") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "toast-undo-btn";
+      btn.textContent = this.t("undo");
+      btn.addEventListener("click", () => {
+        opts.undo();
+        toast.remove();
+      });
+      toast.appendChild(btn);
+    }
+
+    const bar = document.createElement("div");
+    bar.className = "toast-progress-bar";
+    bar.style.animation = `toastProgressShrink ${duration}ms linear forwards`;
+    toast.appendChild(bar);
+
+    let timerId = null;
+    let remaining = duration;
+    let startedAt = Date.now();
+    const startTimer = () => {
+      startedAt = Date.now();
+      bar.style.animationPlayState = "running";
+      timerId = setTimeout(() => toast.remove(), remaining);
+    };
+    const pauseTimer = () => {
+      clearTimeout(timerId);
+      remaining = Math.max(200, remaining - (Date.now() - startedAt));
+      bar.style.animationPlayState = "paused";
+    };
+    toast.addEventListener("mouseenter", pauseTimer);
+    toast.addEventListener("mouseleave", startTimer);
+
+    this.toastContainer.appendChild(toast);
+    startTimer();
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  window.saveApp = new CodevSaveApp();
+});

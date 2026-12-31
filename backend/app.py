@@ -1,0 +1,507 @@
+import ipaddress
+import mimetypes
+import os
+import re
+import shutil
+import socket
+import tempfile
+import urllib.parse
+from pathlib import Path
+from typing import Any, Optional
+
+import httpx
+import yt_dlp
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, Response
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+from starlette.background import BackgroundTask
+
+app = FastAPI(title="CodevSave API", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class InspectRequest(BaseModel):
+    url: str
+
+
+def resolve_ffmpeg_location() -> Optional[str]:
+    """Locate ffmpeg either in system PATH or bundled imageio-ffmpeg."""
+    sys_ffmpeg = shutil.which("ffmpeg")
+    if sys_ffmpeg:
+        return os.path.dirname(sys_ffmpeg)
+    try:
+        import imageio_ffmpeg
+        exe = imageio_ffmpeg.get_ffmpeg_exe()
+        if exe and os.path.isfile(exe):
+            return exe
+    except Exception:
+        pass
+    return None
+
+
+def validate_public_url(raw_url: str) -> str:
+    """Ensure URL uses http(s) and does not target private/internal addresses."""
+    url = (raw_url or "").strip()
+    if not url:
+        raise HTTPException(status_code=400, detail="Please paste a valid link.")
+    if not re.match(r"^https?://", url, re.IGNORECASE):
+        url = "https://" + url
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+        raise HTTPException(status_code=400, detail="Invalid URL format.")
+
+    host = parsed.hostname
+    if host.lower() in ("localhost", "127.0.0.1", "::1") or host.lower().endswith(".local"):
+        raise HTTPException(status_code=400, detail="Local network URLs are not allowed.")
+    try:
+        infos = socket.getaddrinfo(host, None)
+        for info in infos:
+            addr_str = info[4][0].split("%")[0]
+            ip = ipaddress.ip_address(addr_str)
+            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved:
+                raise HTTPException(status_code=400, detail="Private network addresses are not allowed.")
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=400, detail="Could not resolve target host.")
+    return url
+
+
+def detect_platform(url: str) -> str:
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    if any(k in host for k in ("youtube.com", "youtu.be", "youtube-nocookie.com")):
+        return "YouTube"
+    if "tiktok.com" in host or "vm.tiktok" in host:
+        return "TikTok"
+    if "instagram.com" in host or "instagr.am" in host:
+        return "Instagram"
+    if any(k in host for k in ("facebook.com", "fb.watch", "fb.com")):
+        return "Facebook"
+    if any(k in host for k in ("twitter.com", "x.com", "t.co")):
+        return "X"
+    if "soundcloud.com" in host or "snd.sc" in host:
+        return "SoundCloud"
+    if "reddit.com" in host or "redd.it" in host:
+        return "Reddit"
+    if "pinterest." in host or "pin.it" in host:
+        return "Pinterest"
+    if "vimeo.com" in host:
+        return "Vimeo"
+    return "Web"
+
+
+def safe_filename(name: str, ext: str) -> str:
+    cleaned = re.sub(r'[\\/:*?"<>|\r\n]+', " ", (name or "CodevSave_Media")).strip()
+    cleaned = re.sub(r"\s+", " ", cleaned)[:90].strip() or "CodevSave_Media"
+    clean_ext = re.sub(r"[^a-zA-Z0-9]", "", ext or "mp4") or "mp4"
+    return f"{cleaned}.{clean_ext}"
+
+
+def human_size(num_bytes: Optional[float]) -> Optional[int]:
+    if not num_bytes or num_bytes <= 0:
+        return None
+    return int(num_bytes)
+
+
+def map_friendly_error(raw_msg: str, platform: str) -> str:
+    low = (raw_msg or "").lower()
+    if "sign in to confirm" in low or "not a bot" in low or "cookies" in low:
+        if platform == "YouTube":
+            return "YouTube temporarily blocked this server IP (bot check). Try TikTok, Instagram, X, Facebook, SoundCloud, or run locally / add YouTube cookies."
+        return f"{platform} requested authentication to access this media."
+    if "private" in low or "login" in low:
+        return f"This {platform} post is private or requires login."
+    if "unavailable" in low or "removed" in low or "404" in low:
+        return "This media was removed or is unavailable."
+    return "Could not extract downloadable streams from this link."
+
+
+def build_ydl_base_opts() -> dict[str, Any]:
+    opts: dict[str, Any] = {
+        "quiet": True,
+        "no_warnings": True,
+        "noplaylist": True,
+        "socket_timeout": 20,
+        "retries": 2,
+        "geo_bypass": True,
+        "http_headers": {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/131.0.0.0 Safari/537.36"
+            )
+        },
+    }
+    ffmpeg_loc = resolve_ffmpeg_location()
+    if ffmpeg_loc:
+        opts["ffmpeg_location"] = ffmpeg_loc
+    cookies_file = os.environ.get("CODEVSAVE_COOKIES_FILE")
+    if cookies_file and os.path.isfile(cookies_file):
+        opts["cookiefile"] = cookies_file
+    return opts
+
+
+def build_format_options(info: dict[str, Any], ffmpeg_available: bool, url: str) -> dict[str, list[dict[str, Any]]]:
+    formats = info.get("formats") or []
+    best_audio_size = 0
+    best_m4a = None
+    best_any_audio = None
+
+    for f in formats:
+        acodec = f.get("acodec")
+        vcodec = f.get("vcodec")
+        if acodec and acodec != "none" and (not vcodec or vcodec == "none"):
+            size = human_size(f.get("filesize") or f.get("filesize_approx")) or 0
+            abr = f.get("abr") or 0
+            if size > best_audio_size:
+                best_audio_size = size
+            if f.get("ext") == "m4a" and (not best_m4a or abr > (best_m4a.get("abr") or 0)):
+                best_m4a = f
+            if not best_any_audio or abr > (best_any_audio.get("abr") or 0):
+                best_any_audio = f
+
+    by_height: dict[int, dict[str, Any]] = {}
+    for f in formats:
+        vcodec = f.get("vcodec")
+        height = f.get("height")
+        if not vcodec or vcodec == "none" or not height:
+            continue
+        ext = (f.get("ext") or "mp4").lower()
+        has_audio = bool(f.get("acodec") and f.get("acodec") != "none")
+        if not has_audio and not ffmpeg_available:
+            continue
+        score = (
+            10 if ext == "mp4" else 0,
+            5 if has_audio else 0,
+            float(f.get("fps") or 0),
+            float(f.get("tbr") or 0),
+        )
+        cur = by_height.get(int(height))
+        if not cur or score > cur["_score"]:
+            est_size = human_size(f.get("filesize") or f.get("filesize_approx"))
+            if est_size and not has_audio and best_audio_size:
+                est_size += best_audio_size
+            by_height[int(height)] = {
+                "_score": score,
+                "id": f"v_{int(height)}",
+                "kind": "video",
+                "formatId": str(f.get("format_id") or ""),
+                "height": int(height),
+                "label": f"{int(height)}p" + (" HD" if int(height) >= 720 else ""),
+                "ext": "mp4" if (ext == "mp4" or ffmpeg_available) else ext,
+                "fps": int(f.get("fps")) if f.get("fps") else None,
+                "hasAudio": has_audio,
+                "needsMerge": not has_audio,
+                "sizeBytes": est_size,
+                "note": "No Watermark" if "tiktok" in url.lower() else ("HD Merged" if not has_audio else "Fast Direct"),
+            }
+
+    video_list = sorted(by_height.values(), key=lambda x: x["height"], reverse=True)[:8]
+    for item in video_list:
+        item.pop("_score", None)
+
+    if not video_list and formats:
+        fallback = next((f for f in reversed(formats) if f.get("url")), None)
+        if fallback:
+            video_list.append({
+                "id": "v_best",
+                "kind": "video",
+                "formatId": str(fallback.get("format_id") or "best"),
+                "height": fallback.get("height"),
+                "label": f"{fallback.get('height')}p" if fallback.get("height") else "Best Video",
+                "ext": (fallback.get("ext") or "mp4").lower(),
+                "fps": None,
+                "hasAudio": True,
+                "needsMerge": False,
+                "sizeBytes": human_size(fallback.get("filesize") or fallback.get("filesize_approx")),
+                "note": "Standard",
+            })
+
+    audio_list: list[dict[str, Any]] = []
+    duration = float(info.get("duration") or 0)
+    if ffmpeg_available:
+        for kbps in (320, 192, 128):
+            approx = int(duration * (kbps * 1000 / 8)) if duration > 0 else None
+            audio_list.append({
+                "id": f"a_mp3_{kbps}",
+                "kind": "audio",
+                "formatId": "bestaudio/best",
+                "label": f"MP3 {kbps}kbps",
+                "ext": "mp3",
+                "bitrate": kbps,
+                "sizeBytes": approx,
+                "note": "High Quality" if kbps == 320 else ("Balanced" if kbps == 192 else "Compact"),
+            })
+    ref_audio = best_m4a or best_any_audio
+    if ref_audio or not audio_list:
+        audio_list.append({
+            "id": "a_m4a",
+            "kind": "audio",
+            "formatId": str(ref_audio.get("format_id") if ref_audio else "bestaudio/best"),
+            "label": f"{(ref_audio.get('ext') if ref_audio else 'm4a').upper()} Original",
+            "ext": (ref_audio.get("ext") if ref_audio else "m4a").lower(),
+            "bitrate": int(ref_audio.get("abr")) if ref_audio and ref_audio.get("abr") else None,
+            "sizeBytes": human_size((ref_audio or {}).get("filesize") or (ref_audio or {}).get("filesize_approx")),
+            "note": "Fast Direct",
+        })
+
+    image_list: list[dict[str, Any]] = []
+    thumb_url = info.get("thumbnail")
+    if thumb_url:
+        image_list.append({
+            "id": "img_cover",
+            "kind": "image",
+            "formatId": thumb_url,
+            "label": "Cover / Thumbnail",
+            "ext": "jpg",
+            "sizeBytes": None,
+            "note": "Original",
+        })
+
+    return {"video": video_list, "audio": audio_list, "image": image_list}
+
+
+async def inspect_direct_media(url: str, platform: str) -> Optional[dict[str, Any]]:
+    try:
+        async with httpx.AsyncClient(follow_redirects=True, timeout=12.0) as client:
+            resp = await client.head(url)
+            if resp.status_code >= 400:
+                resp = await client.get(url, headers={"Range": "bytes=0-1024"})
+            ct = (resp.headers.get("content-type") or "").split(";")[0].strip().lower()
+            cl = resp.headers.get("content-length")
+            size_bytes = int(cl) if cl and cl.isdigit() else None
+            if ct.startswith(("video/", "audio/", "image/")) or ct in ("application/pdf", "application/zip", "application/octet-stream"):
+                ext = mimetypes.guess_extension(ct) or Path(urllib.parse.urlparse(url).path).suffix or ".bin"
+                ext = ext.lstrip(".")
+                kind = "image" if ct.startswith("image/") else ("audio" if ct.startswith("audio/") else ("video" if ct.startswith("video/") else "file"))
+                name = Path(urllib.parse.urlparse(url).path).name or f"CodevSave.{ext}"
+                item = {
+                    "id": f"direct_{kind}",
+                    "kind": kind if kind in ("video", "audio", "image") else "direct",
+                    "formatId": "direct",
+                    "label": f"Direct {ext.upper()}",
+                    "ext": ext,
+                    "sizeBytes": size_bytes,
+                    "note": ct or "Direct File",
+                }
+                formats = {"video": [], "audio": [], "image": []}
+                bucket = kind if kind in formats else "video"
+                formats[bucket].append(item)
+                return {
+                    "url": str(resp.url),
+                    "platform": platform,
+                    "title": urllib.parse.unquote(name),
+                    "author": urllib.parse.urlparse(url).hostname or platform,
+                    "duration": None,
+                    "thumbnail": str(resp.url) if kind == "image" else None,
+                    "thumbnailProxy": f"/api/thumb?url={urllib.parse.quote(str(resp.url), safe='')}" if kind == "image" else None,
+                    "formats": formats,
+                    "isDirect": True,
+                }
+    except Exception:
+        return None
+    return None
+
+
+@app.get("/api/health")
+def health():
+    return {
+        "ok": True,
+        "ytdlpVersion": getattr(yt_dlp.version, "__version__", "unknown"),
+        "ffmpegReady": bool(resolve_ffmpeg_location()),
+    }
+
+
+@app.post("/api/inspect")
+async def inspect_url(payload: InspectRequest):
+    url = validate_public_url(payload.url)
+    platform = detect_platform(url)
+    ffmpeg_ready = bool(resolve_ffmpeg_location())
+
+    opts = build_ydl_base_opts()
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=False)
+        if not info:
+            raise ValueError("Empty media metadata")
+        if "entries" in info and info["entries"]:
+            info = next((e for e in info["entries"] if e), None) or info
+        thumb = info.get("thumbnail")
+        return {
+            "url": url,
+            "platform": info.get("extractor_key") or platform,
+            "title": info.get("title") or "Untitled Media",
+            "author": info.get("uploader") or info.get("channel") or platform,
+            "duration": int(info["duration"]) if info.get("duration") else None,
+            "thumbnail": thumb,
+            "thumbnailProxy": f"/api/thumb?url={urllib.parse.quote(thumb, safe='')}" if thumb else None,
+            "formats": build_format_options(info, ffmpeg_ready, url),
+            "ffmpegReady": ffmpeg_ready,
+            "isDirect": False,
+        }
+    except Exception as exc:
+        direct = await inspect_direct_media(url, platform)
+        if direct:
+            direct["ffmpegReady"] = ffmpeg_ready
+            return direct
+        raise HTTPException(status_code=422, detail=map_friendly_error(str(exc), platform))
+
+
+@app.get("/api/thumb")
+async def proxy_thumbnail(url: str = Query(...)):
+    clean_url = validate_public_url(url)
+    try:
+        async with httpx.AsyncClient(follow_redirects=True, timeout=10.0) as client:
+            resp = await client.get(
+                clean_url,
+                headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
+            )
+            if resp.status_code >= 400:
+                raise HTTPException(status_code=404, detail="Thumbnail unavailable")
+            ct = resp.headers.get("content-type", "image/jpeg")
+            if not ct.startswith("image/"):
+                raise HTTPException(status_code=400, detail="Not an image")
+            return Response(
+                content=resp.content,
+                media_type=ct,
+                headers={"Cache-Control": "public, max-age=3600"},
+            )
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=502, detail="Thumbnail proxy error")
+
+
+@app.get("/api/preview_url")
+async def preview_stream_url(url: str = Query(...)):
+    """Return a fast progressive direct stream URL for card hover preview."""
+    clean_url = validate_public_url(url)
+    opts = build_ydl_base_opts()
+    opts["format"] = "best[height<=480][ext=mp4]/best[ext=mp4]/best"
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(clean_url, download=False)
+        if not info:
+            raise ValueError("No preview")
+        if "entries" in info and info["entries"]:
+            info = next((e for e in info["entries"] if e), None) or info
+        stream_url = info.get("url")
+        if not stream_url:
+            fmts = info.get("formats") or []
+            cand = next((f for f in reversed(fmts) if f.get("url") and f.get("vcodec") != "none"), None)
+            stream_url = cand.get("url") if cand else None
+        if not stream_url:
+            raise ValueError("No playable preview stream")
+        return {"streamUrl": stream_url}
+    except Exception:
+        raise HTTPException(status_code=404, detail="Preview stream unavailable")
+
+
+@app.get("/api/download")
+async def download_media(
+    url: str = Query(...),
+    kind: str = Query("video"),
+    format_id: str = Query(""),
+    ext: str = Query("mp4"),
+    quality: Optional[int] = Query(None),
+    title: str = Query("CodevSave_Media"),
+):
+    clean_url = validate_public_url(url)
+    platform = detect_platform(clean_url)
+
+    # Direct file / thumbnail download
+    if kind == "image" or format_id == "direct":
+        target = format_id if (kind == "image" and format_id.startswith("http")) else clean_url
+        validate_public_url(target)
+        tmpdir = tempfile.mkdtemp(prefix="codevsave_dir_")
+        out_path = os.path.join(tmpdir, safe_filename(title, ext))
+        try:
+            async with httpx.AsyncClient(follow_redirects=True, timeout=60.0) as client:
+                async with client.stream(
+                    "GET",
+                    target,
+                    headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
+                ) as r:
+                    r.raise_for_status()
+                    with open(out_path, "wb") as fp:
+                        async for chunk in r.aiter_bytes(65536):
+                            fp.write(chunk)
+            return FileResponse(
+                path=out_path,
+                filename=safe_filename(title, ext),
+                media_type="application/octet-stream",
+                background=BackgroundTask(shutil.rmtree, tmpdir, True),
+            )
+        except Exception:
+            shutil.rmtree(tmpdir, True)
+            raise HTTPException(status_code=502, detail="Could not download target file.")
+
+    tmpdir = tempfile.mkdtemp(prefix="codevsave_")
+    out_tmpl = os.path.join(tmpdir, "media.%(ext)s")
+    opts = build_ydl_base_opts()
+    opts["outtmpl"] = out_tmpl
+
+    if kind == "audio":
+        opts["format"] = "bestaudio/best" if ext == "mp3" else (format_id or "bestaudio/best")
+        if ext == "mp3" and resolve_ffmpeg_location():
+            opts["postprocessors"] = [
+                {
+                    "key": "FFmpegExtractAudio",
+                    "preferredcodec": "mp3",
+                    "preferredquality": str(quality or 192),
+                }
+            ]
+    else:
+        if format_id and format_id != "best":
+            if resolve_ffmpeg_location():
+                opts["format"] = f"{format_id}+bestaudio[ext=m4a]/{format_id}+bestaudio/{format_id}/best"
+                opts["merge_output_format"] = "mp4"
+            else:
+                opts["format"] = f"{format_id}/best[ext=mp4]/best"
+        elif quality:
+            if resolve_ffmpeg_location():
+                opts["format"] = f"bestvideo[height<={quality}][ext=mp4]+bestaudio[ext=m4a]/best[height<={quality}]/best"
+                opts["merge_output_format"] = "mp4"
+            else:
+                opts["format"] = f"best[height<={quality}][ext=mp4]/best[height<={quality}]/best"
+        else:
+            opts["format"] = "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best" if resolve_ffmpeg_location() else "best[ext=mp4]/best"
+            if resolve_ffmpeg_location():
+                opts["merge_output_format"] = "mp4"
+
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            ydl.download([clean_url])
+        files = [
+            os.path.join(tmpdir, fn)
+            for fn in os.listdir(tmpdir)
+            if os.path.isfile(os.path.join(tmpdir, fn)) and not fn.endswith((".part", ".ytdl"))
+        ]
+        if not files:
+            raise FileNotFoundError("No downloaded artifact created")
+        final_file = max(files, key=os.path.getsize)
+        real_ext = Path(final_file).suffix.lstrip(".") or ext
+        return FileResponse(
+            path=final_file,
+            filename=safe_filename(title, real_ext),
+            media_type="application/octet-stream",
+            background=BackgroundTask(shutil.rmtree, tmpdir, True),
+        )
+    except Exception as exc:
+        shutil.rmtree(tmpdir, True)
+        raise HTTPException(status_code=422, detail=map_friendly_error(str(exc), platform))
+
+
+# When running locally in CodevSave/, mount parent folder so http://127.0.0.1:8787/ serves the web app too.
+FRONTEND_DIR = Path(__file__).resolve().parent.parent
+if (FRONTEND_DIR / "index.html").is_file():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
