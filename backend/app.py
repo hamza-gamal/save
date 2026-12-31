@@ -13,7 +13,7 @@ import httpx
 import yt_dlp
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.background import BackgroundTask
@@ -27,6 +27,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+PREVIEW_STREAM_CACHE: dict[str, tuple[str, dict[str, str]]] = {}
 
 
 @app.middleware("http")
@@ -328,6 +330,23 @@ def health():
     }
 
 
+def cache_preview_entry(page_url: str, info: dict[str, Any]) -> None:
+    fmts = info.get("formats") or []
+    cand = None
+    for f in reversed(fmts):
+        if f.get("url") and f.get("vcodec") != "none" and (f.get("height") or 0) <= 480 and (f.get("ext") == "mp4"):
+            cand = f
+            break
+    if not cand:
+        cand = next((f for f in reversed(fmts) if f.get("url") and f.get("vcodec") != "none"), None)
+    stream_url = (cand or {}).get("url") or info.get("url")
+    if stream_url:
+        if len(PREVIEW_STREAM_CACHE) >= 80:
+            PREVIEW_STREAM_CACHE.clear()
+        hdrs = dict(info.get("http_headers") or (cand or {}).get("http_headers") or {})
+        PREVIEW_STREAM_CACHE[page_url] = (stream_url, hdrs)
+
+
 @app.post("/api/inspect")
 async def inspect_url(payload: InspectRequest):
     url = validate_public_url(payload.url)
@@ -342,6 +361,7 @@ async def inspect_url(payload: InspectRequest):
             raise ValueError("Empty media metadata")
         if "entries" in info and info["entries"]:
             info = next((e for e in info["entries"] if e), None) or info
+        cache_preview_entry(url, info)
         thumb = info.get("thumbnail")
         return {
             "url": url,
@@ -361,6 +381,48 @@ async def inspect_url(payload: InspectRequest):
             direct["ffmpegReady"] = ffmpeg_ready
             return direct
         raise HTTPException(status_code=422, detail=map_friendly_error(str(exc), platform))
+
+
+@app.get("/api/preview_stream")
+async def proxy_preview_stream(url: str = Query(...)):
+    """Proxy progressive preview stream so muted card hover video works across platforms without CORS/cookie issues."""
+    clean_url = validate_public_url(url)
+    entry = PREVIEW_STREAM_CACHE.get(clean_url)
+    if not entry:
+        opts = build_ydl_base_opts()
+        opts["format"] = "best[height<=480][ext=mp4]/best[ext=mp4]/best"
+        try:
+            with yt_dlp.YoutubeDL(opts) as ydl:
+                info = ydl.extract_info(clean_url, download=False)
+            if info:
+                if "entries" in info and info["entries"]:
+                    info = next((e for e in info["entries"] if e), None) or info
+                cache_preview_entry(clean_url, info)
+                entry = PREVIEW_STREAM_CACHE.get(clean_url)
+        except Exception:
+            entry = None
+    if not entry:
+        raise HTTPException(status_code=404, detail="Preview stream unavailable")
+
+    stream_url, hdrs = entry
+    req_headers = {
+        "User-Agent": hdrs.get("User-Agent") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    }
+    if hdrs.get("Referer"):
+        req_headers["Referer"] = hdrs["Referer"]
+
+    async def stream_gen():
+        async with httpx.AsyncClient(follow_redirects=True, timeout=20.0) as client:
+            async with client.stream("GET", stream_url, headers=req_headers) as r:
+                r.raise_for_status()
+                async for chunk in r.aiter_bytes(65536):
+                    yield chunk
+
+    return StreamingResponse(
+        stream_gen(),
+        media_type="video/mp4",
+        headers={"Cache-Control": "public, max-age=1800"},
+    )
 
 
 @app.get("/api/thumb")

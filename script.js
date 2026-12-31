@@ -6,6 +6,11 @@ const CODEVSAVE_I18N = {
     filterLibrary: "Filter...",
     importMedia: "Add File",
     allFolders: "All Folders",
+    allPlatforms: "All Platforms",
+    platformOthers: "Other",
+    errNoStreams: "Could not extract downloadable streams from this link.",
+    errPrivate: "This post is private or requires login.",
+    errUnavailable: "This media was removed or is unavailable.",
     newSaveShortcut: "New Save (.)",
     pasteTooltip: "Paste Link",
     inspectTooltip: "Get Media & Qualities",
@@ -118,6 +123,11 @@ const CODEVSAVE_I18N = {
     filterLibrary: "تصفية...",
     importMedia: "إضافة ملف",
     allFolders: "كل المجلدات",
+    allPlatforms: "كل المنصات",
+    platformOthers: "أخرى",
+    errNoStreams: "تعذر استخراج وسائط قابلة للتحميل من هذا الرابط.",
+    errPrivate: "هذا المنشور خاص أو يتطلب تسجيل الدخول.",
+    errUnavailable: "هذا المحتوى غير متاح أو تم حذفه.",
     newSaveShortcut: "رابط جديد (.)",
     pasteTooltip: "لصق الرابط",
     inspectTooltip: "جلب الصيغ والجودات",
@@ -236,7 +246,10 @@ class CodevSaveApp {
     this.currentFilter = localStorage.getItem("codevsave_filter") || "all";
     this.viewMode = localStorage.getItem("codevsave_view") || "home";
     this.typeFilter = "all";
+    this.platformFilter = "all";
     this.searchQuery = "";
+    this.deletedIds = this.loadLocalJson("codevsave_deleted_ids", {});
+    this.hasSyncedCloud = false;
     this.currentLanguage = localStorage.getItem("codevsave_lang") || "en";
     this.currentTheme = localStorage.getItem("codevsave_theme") || "dark";
     this.prefs = this.loadLocalJson("codevsave_prefs", {
@@ -259,6 +272,7 @@ class CodevSaveApp {
     this.backendHealth = { online: false, ffmpegReady: false, version: "" };
 
     this.cacheDom();
+    this.fixDynamicAssets();
     this.bindEvents();
     this.applyLanguage(this.currentLanguage, false);
     this.applyTheme(this.currentTheme, false);
@@ -275,6 +289,47 @@ class CodevSaveApp {
     if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
+  }
+
+  resolveAppAsset(rel = "logo.svg") {
+    const clean = rel.replace(/^\.?\//, "");
+    if (window.location.protocol === "file:") return clean;
+    const base = this.getBasePath();
+    return `${base}/${clean}`;
+  }
+
+  fixDynamicAssets() {
+    const logoUrl = this.resolveAppAsset("logo.svg");
+    document.querySelectorAll(".brand-logo img, .rail-logo-img, .auth-brand-icon img").forEach(img => {
+      img.src = logoUrl;
+    });
+  }
+
+  platformKey(platform) {
+    const p = String(platform || "").toLowerCase();
+    if (p.includes("tiktok")) return "tiktok";
+    if (p.includes("instagram")) return "instagram";
+    if (p.includes("youtube")) return "youtube";
+    if (p.includes("facebook") || p === "fb") return "facebook";
+    if (p === "x" || p.includes("twitter")) return "x";
+    if (p.includes("soundcloud")) return "soundcloud";
+    if (p.includes("direct") || p.includes("local")) return "direct";
+    return "others";
+  }
+
+  platformIconHtml(platform) {
+    const k = this.platformKey(platform);
+    const icons = {
+      tiktok: '<i class="fa-brands fa-tiktok" aria-hidden="true"></i>',
+      instagram: '<i class="fa-brands fa-instagram" aria-hidden="true"></i>',
+      youtube: '<i class="fa-brands fa-youtube" aria-hidden="true"></i>',
+      facebook: '<i class="fa-brands fa-facebook" aria-hidden="true"></i>',
+      x: '<i class="fa-brands fa-x-twitter" aria-hidden="true"></i>',
+      soundcloud: '<i class="fa-brands fa-soundcloud" aria-hidden="true"></i>',
+      direct: '<i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>',
+      others: '<i class="fa-solid fa-globe" aria-hidden="true"></i>'
+    };
+    return icons[k] || icons.others;
   }
 
   loadLocalJson(key, fallback) {
@@ -431,7 +486,11 @@ class CodevSaveApp {
     this.resultStarIcon = document.getElementById("resultStarIcon");
     this.resultPinBtn = document.getElementById("resultPinBtn");
     this.resultCloseBtn = document.getElementById("resultCloseBtn");
-    this.resultCollectionSelect = document.getElementById("resultCollectionSelect");
+    this.resultCollectionDropdown = document.getElementById("resultCollectionDropdown");
+    this.resultCollectionBtn = document.getElementById("resultCollectionBtn");
+    this.resultCollectionLabel = document.getElementById("resultCollectionLabel");
+    this.resultCollectionMenu = document.getElementById("resultCollectionMenu");
+    this.selectedResultCollection = this.collections[0] || "General";
     this.formatTabs = document.getElementById("formatTabs");
     this.qualityList = document.getElementById("qualityList");
 
@@ -442,8 +501,11 @@ class CodevSaveApp {
     this.libraryFolderBtn = document.getElementById("libraryFolderBtn");
     this.libraryFolderLabel = document.getElementById("libraryFolderLabel");
     this.libraryFolderMenu = document.getElementById("libraryFolderMenu");
+    this.libraryPlatformDropdown = document.getElementById("libraryPlatformDropdown");
+    this.libraryPlatformBtn = document.getElementById("libraryPlatformBtn");
+    this.libraryPlatformLabel = document.getElementById("libraryPlatformLabel");
+    this.libraryPlatformMenu = document.getElementById("libraryPlatformMenu");
     this.toggleSelectBtn = document.getElementById("toggleSelectBtn");
-    this.libraryInlineSearch = document.getElementById("libraryInlineSearch");
     this.libraryImportFileBtn = document.getElementById("libraryImportFileBtn");
     this.bulkSelectBar = document.getElementById("bulkSelectBar");
     this.bulkCount = document.getElementById("bulkCount");
@@ -552,10 +614,6 @@ class CodevSaveApp {
     applyCollapse(this.collectionsSection, this.collectionsCollapseBtn, "codevsave_col_collapsed", false);
     applyCollapse(this.recentSection, this.recentCollapseBtn, "codevsave_rec_collapsed", false);
 
-    this.libraryInlineSearch?.addEventListener("input", e => {
-      this.searchQuery = e.target.value.trim().toLowerCase();
-      this.renderGrid();
-    });
     this.libraryImportFileBtn?.addEventListener("click", () => this.localFileDropInput?.click());
     this.localFileDropInput?.addEventListener("change", e => {
       Array.from(e.target.files || []).forEach(f => this.importDroppedLocalFile(f));
@@ -564,11 +622,6 @@ class CodevSaveApp {
 
     window.addEventListener("popstate", () => this.applyInitialRoute());
     this.initDragDropZone();
-    this.urlComposerWrap?.addEventListener("pointermove", e => {
-      const rect = this.urlComposerWrap.getBoundingClientRect();
-      this.urlComposerWrap.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-      this.urlComposerWrap.style.setProperty("--my", `${e.clientY - rect.top}px`);
-    });
 
     this.railPinnedBtn?.addEventListener("click", e => { e.stopPropagation(); this.openRailPopover("pinned", this.railPinnedBtn); });
     this.railCategoriesBtn?.addEventListener("click", e => { e.stopPropagation(); this.openRailPopover("categories", this.railCategoriesBtn); });
@@ -648,13 +701,12 @@ class CodevSaveApp {
       this.togglePin(item.id);
       this.syncResultCardButtons(item);
     });
-    this.resultCollectionSelect?.addEventListener("change", () => {
-      if (!this.activeInspection) return;
-      const item = this.ensureSavedRecord(this.activeInspection);
-      item.collection = this.resultCollectionSelect.value;
-      item.updatedAt = new Date().toISOString();
-      this.persistItems();
-      this.renderAll();
+    this.resultCollectionBtn?.addEventListener("click", e => {
+      e.stopPropagation();
+      if (!this.resultCollectionMenu) return;
+      const open = this.resultCollectionMenu.hidden;
+      this.resultCollectionMenu.hidden = !open;
+      this.resultCollectionBtn.setAttribute("aria-expanded", String(open));
     });
 
     this.typeFilterPills?.addEventListener("click", e => {
@@ -668,9 +720,19 @@ class CodevSaveApp {
     this.libraryFolderBtn?.addEventListener("click", e => {
       e.stopPropagation();
       if (!this.libraryFolderMenu) return;
+      if (this.libraryPlatformMenu) this.libraryPlatformMenu.hidden = true;
       const nextOpen = this.libraryFolderMenu.hidden;
       this.libraryFolderMenu.hidden = !nextOpen;
       this.libraryFolderBtn.setAttribute("aria-expanded", String(nextOpen));
+    });
+
+    this.libraryPlatformBtn?.addEventListener("click", e => {
+      e.stopPropagation();
+      if (!this.libraryPlatformMenu) return;
+      if (this.libraryFolderMenu) this.libraryFolderMenu.hidden = true;
+      const nextOpen = this.libraryPlatformMenu.hidden;
+      this.libraryPlatformMenu.hidden = !nextOpen;
+      this.libraryPlatformBtn.setAttribute("aria-expanded", String(nextOpen));
     });
 
     this.toggleSelectBtn?.addEventListener("click", () => {
@@ -860,6 +922,14 @@ class CodevSaveApp {
       if (!e.target.closest("#libraryFolderDropdown")) {
         if (this.libraryFolderMenu) this.libraryFolderMenu.hidden = true;
         this.libraryFolderBtn?.setAttribute("aria-expanded", "false");
+      }
+      if (!e.target.closest("#libraryPlatformDropdown")) {
+        if (this.libraryPlatformMenu) this.libraryPlatformMenu.hidden = true;
+        this.libraryPlatformBtn?.setAttribute("aria-expanded", "false");
+      }
+      if (!e.target.closest("#resultCollectionDropdown")) {
+        if (this.resultCollectionMenu) this.resultCollectionMenu.hidden = true;
+        this.resultCollectionBtn?.setAttribute("aria-expanded", "false");
       }
       if (!e.target.closest("#itemMenu, .card-menu-btn")) this.closeContextMenu();
       document.querySelectorAll(".category-nav-item.menu-open").forEach(el => {
@@ -1104,7 +1174,12 @@ class CodevSaveApp {
         return;
       }
       const raw = err?.message || "";
-      const friendly = /failed to fetch|network|abort/i.test(raw) ? this.t("serverOfflineHint") : (raw || this.t("serverOfflineHint"));
+      let friendly = raw;
+      if (/failed to fetch|network|abort/i.test(raw)) friendly = this.t("serverOfflineHint");
+      else if (/could not extract downloadable streams/i.test(raw)) friendly = this.t("errNoStreams");
+      else if (/private|requires login/i.test(raw)) friendly = this.t("errPrivate");
+      else if (/unavailable|removed/i.test(raw)) friendly = this.t("errUnavailable");
+      else if (!raw) friendly = this.t("serverOfflineHint");
       this.showToast(friendly);
     } finally {
       this.inspectBtn.disabled = false;
@@ -1137,8 +1212,9 @@ class CodevSaveApp {
     if (!this.resultCard || !data) return;
     this.resultCard.hidden = false;
     const thumbSrc = this.resolveThumbUrl(data.thumbnailProxy, data.thumbnail);
-    this.resultThumb.src = thumbSrc || "logo.svg";
-    this.resultThumb.onerror = () => { this.resultThumb.src = "logo.svg"; };
+    const logoFallback = this.resolveAppAsset("logo.svg");
+    this.resultThumb.src = thumbSrc || logoFallback;
+    this.resultThumb.onerror = () => { this.resultThumb.src = logoFallback; };
 
     const dur = this.formatDuration(data.duration);
     this.resultDuration.textContent = dur;
@@ -1150,12 +1226,8 @@ class CodevSaveApp {
     const existing = this.items.find(i => i.url === data.url);
     this.syncResultCardButtons(existing || null);
 
-    if (this.resultCollectionSelect) {
-      this.resultCollectionSelect.innerHTML = this.collections
-        .map(c => `<option value="${this.escapeHtml(c)}">${this.escapeHtml(c)}</option>`)
-        .join("");
-      this.resultCollectionSelect.value = existing?.collection || (this.collections.includes(this.currentFilter) ? this.currentFilter : this.collections[0]);
-    }
+    this.selectedResultCollection = existing?.collection || (this.collections.includes(this.currentFilter) ? this.currentFilter : this.suggestCollection(data));
+    this.renderResultCollectionMenu();
 
     this.renderFormatTabs();
     this.renderQualityList();
@@ -1256,7 +1328,7 @@ class CodevSaveApp {
 
   ensureSavedRecord(data) {
     const existing = this.items.find(i => i.url === data.url);
-    const col = this.resultCollectionSelect?.value || this.suggestCollection(data);
+    const col = this.selectedResultCollection || this.suggestCollection(data);
     const now = new Date().toISOString();
     const primaryType = (data.formats?.video?.length ? "video" : (data.formats?.audio?.length ? "audio" : "image"));
     if (existing) {
@@ -1300,6 +1372,11 @@ class CodevSaveApp {
     const item = this.items.find(i => i.id === id);
     if (!item) return;
     if (this.viewMode === "library") this.setView("home", this.currentFilter, true);
+    if (window.location.protocol !== "file:") {
+      const base = this.getBasePath();
+      const itemRoute = `${base}/s/${encodeURIComponent(item.id)}`;
+      try { if (window.location.pathname !== itemRoute) history.pushState(null, "", itemRoute); } catch {}
+    }
     if (this.urlInput) {
       this.urlInput.value = item.url;
       if (this.clearUrlBtn) this.clearUrlBtn.hidden = false;
@@ -1344,6 +1421,9 @@ class CodevSaveApp {
     const idSet = new Set(ids);
     const removed = this.items.filter(i => idSet.has(i.id));
     if (!removed.length) return;
+    const now = new Date().toISOString();
+    removed.forEach(r => { this.deletedIds[r.id] = now; });
+    this.saveLocalJson("codevsave_deleted_ids", this.deletedIds);
     this.items = this.items.filter(i => !idSet.has(i.id));
     this.persistItems();
     if (this.currentUser?.uid) {
@@ -1353,6 +1433,8 @@ class CodevSaveApp {
     this.showToast(this.t("deletedToast"), {
       duration: 4500,
       undo: () => {
+        removed.forEach(r => { delete this.deletedIds[r.id]; });
+        this.saveLocalJson("codevsave_deleted_ids", this.deletedIds);
         this.items = [...removed, ...this.items];
         this.persistItems();
         this.renderAll();
@@ -1386,6 +1468,11 @@ class CodevSaveApp {
     } else if (clean.startsWith("/f/")) {
       const f = decodeURIComponent(clean.slice(3));
       this.setView("library", f || "all", false);
+    } else if (clean.startsWith("/s/")) {
+      const sid = decodeURIComponent(clean.slice(3));
+      this.setView("home", this.currentFilter || "all", false);
+      const found = this.items.find(i => i.id === sid);
+      if (found) this.openItemInInspector(found.id);
     } else {
       this.setView("home", this.currentFilter || "all", false);
     }
@@ -1491,6 +1578,9 @@ class CodevSaveApp {
     } else if (this.typeFilter !== "all") {
       list = list.filter(i => (i.mediaType || "video") === this.typeFilter);
     }
+    if (this.platformFilter && this.platformFilter !== "all") {
+      list = list.filter(i => this.platformKey(i.platform) === this.platformFilter);
+    }
     if (this.searchQuery) {
       list = list.filter(i =>
         (i.title || "").toLowerCase().includes(this.searchQuery) ||
@@ -1509,8 +1599,74 @@ class CodevSaveApp {
     this.renderCounts();
     this.renderCollectionsNav();
     this.renderLibraryFolderMenu();
+    this.renderLibraryPlatformMenu();
+    this.renderResultCollectionMenu();
     this.renderRecentNav();
     this.renderGrid();
+  }
+
+  renderResultCollectionMenu() {
+    if (!this.resultCollectionMenu || !this.resultCollectionLabel) return;
+    if (!this.collections.includes(this.selectedResultCollection)) {
+      this.selectedResultCollection = this.collections[0] || "General";
+    }
+    this.resultCollectionLabel.textContent = this.selectedResultCollection;
+    this.resultCollectionMenu.innerHTML = "";
+    this.collections.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `library-folder-option ${cat === this.selectedResultCollection ? "active" : ""}`;
+      btn.innerHTML = `<span><i class="fa-regular fa-folder" style="margin-inline-end:8px;opacity:0.78;"></i>${this.escapeHtml(cat)}</span>`;
+      btn.addEventListener("click", () => {
+        this.selectedResultCollection = cat;
+        this.resultCollectionLabel.textContent = cat;
+        this.resultCollectionMenu.hidden = true;
+        this.resultCollectionBtn?.setAttribute("aria-expanded", "false");
+        if (this.activeInspection) {
+          const item = this.ensureSavedRecord(this.activeInspection);
+          item.collection = cat;
+          item.updatedAt = new Date().toISOString();
+          this.persistItems();
+          this.renderAll();
+        }
+      });
+      this.resultCollectionMenu.appendChild(btn);
+    });
+  }
+
+  renderLibraryPlatformMenu() {
+    if (!this.libraryPlatformMenu || !this.libraryPlatformLabel) return;
+    const platforms = [
+      { key: "all", label: this.t("allPlatforms"), icon: '<i class="fa-solid fa-globe"></i>' },
+      { key: "tiktok", label: this.t("platformTikTok"), icon: '<i class="fa-brands fa-tiktok"></i>' },
+      { key: "instagram", label: this.t("platformInstagram"), icon: '<i class="fa-brands fa-instagram"></i>' },
+      { key: "youtube", label: this.t("platformYouTube"), icon: '<i class="fa-brands fa-youtube"></i>' },
+      { key: "facebook", label: this.t("platformFacebook"), icon: '<i class="fa-brands fa-facebook"></i>' },
+      { key: "x", label: this.t("platformX"), icon: '<i class="fa-brands fa-x-twitter"></i>' },
+      { key: "soundcloud", label: this.t("platformSoundCloud"), icon: '<i class="fa-brands fa-soundcloud"></i>' },
+      { key: "direct", label: this.t("platformDirect"), icon: '<i class="fa-solid fa-file-arrow-down"></i>' },
+      { key: "others", label: this.t("platformOthers"), icon: '<i class="fa-solid fa-ellipsis"></i>' }
+    ];
+    const active = platforms.find(p => p.key === this.platformFilter) || platforms[0];
+    this.libraryPlatformLabel.textContent = active.label;
+    this.libraryPlatformMenu.innerHTML = "";
+    platforms.forEach(p => {
+      const count = p.key === "all"
+        ? this.items.length
+        : this.items.filter(i => this.platformKey(i.platform) === p.key).length;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `library-folder-option ${p.key === this.platformFilter ? "active" : ""}`;
+      btn.innerHTML = `<span><span style="display:inline-block;width:18px;margin-inline-end:6px;opacity:0.85;">${p.icon}</span>${this.escapeHtml(p.label)}</span><small>${count}</small>`;
+      btn.addEventListener("click", () => {
+        this.platformFilter = p.key;
+        this.libraryPlatformMenu.hidden = true;
+        this.libraryPlatformBtn?.setAttribute("aria-expanded", "false");
+        this.renderLibraryPlatformMenu();
+        this.renderGrid();
+      });
+      this.libraryPlatformMenu.appendChild(btn);
+    });
   }
 
   renderLibraryFolderMenu() {
@@ -1661,14 +1817,16 @@ class CodevSaveApp {
       const card = document.createElement("article");
       card.className = `save-card ${this.selectedIds.has(item.id) ? "is-selected" : ""}`;
       const thumbSrc = this.resolveThumbUrl(item.thumbnailProxy, item.thumbnail);
+      const logoAsset = this.resolveAppAsset("logo.svg");
       const dur = this.formatDuration(item.duration);
       const dateStr = new Date(item.updatedAt || item.createdAt).toLocaleDateString(this.currentLanguage === "ar" ? "ar-EG" : "en-US", { month: "short", day: "numeric" });
       card.innerHTML = `
         <div class="save-card-thumb">
-          ${thumbSrc ? `<img src="${this.escapeHtml(thumbSrc)}" alt="${this.escapeHtml(item.title)}" loading="lazy" />` : `<div class="save-card-thumb-fallback"><img src="logo.svg" alt="CodevSave" /></div>`}
-          <span class="save-card-brand-mark"><img src="logo.svg" alt="" /></span>
-          <span class="save-card-platform">${this.escapeHtml(item.platform || "Web")}</span>
+          ${thumbSrc ? `<img src="${this.escapeHtml(thumbSrc)}" alt="${this.escapeHtml(item.title)}" loading="lazy" />` : `<div class="save-card-thumb-fallback"><img src="${logoAsset}" alt="CodevSave" /></div>`}
+          <span class="save-card-brand-mark"><img src="${logoAsset}" alt="" /></span>
+          <span class="save-card-platform" title="${this.escapeHtml(item.platform || "Web")}">${this.platformIconHtml(item.platform)}</span>
           ${dur ? `<span class="save-card-duration">${dur}</span>` : ""}
+          <div class="save-card-preview-bar"><div class="save-card-preview-bar-fill"></div></div>
         </div>
         <div class="save-card-body">
           <div class="save-card-top">
@@ -1688,42 +1846,47 @@ class CodevSaveApp {
 
       const thumbImg = card.querySelector(".save-card-thumb img");
       if (thumbImg) {
-        thumbImg.addEventListener("error", () => { thumbImg.replaceWith(Object.assign(document.createElement("div"), { className: "save-card-thumb-fallback", innerHTML: '<img src="logo.svg" alt="CodevSave" />' })); }, { once: true });
+        thumbImg.addEventListener("error", () => { thumbImg.replaceWith(Object.assign(document.createElement("div"), { className: "save-card-thumb-fallback", innerHTML: `<img src="${logoAsset}" alt="CodevSave" />` })); }, { once: true });
       }
       const thumbWrap = card.querySelector(".save-card-thumb");
-      if ((item.mediaType || "video") === "video" && thumbWrap) {
+      const progBar = card.querySelector(".save-card-preview-bar");
+      const progFill = card.querySelector(".save-card-preview-bar-fill");
+      if ((item.mediaType || "video") === "video" && thumbWrap && /^https?:/i.test(item.url || "")) {
         let hoverTimer = null;
         let previewVideo = null;
         card.addEventListener("mouseenter", () => {
           const apiBase = this.getApiBase();
           if (!apiBase || window.matchMedia?.("(hover: none)").matches) return;
-          hoverTimer = setTimeout(async () => {
-            try {
-              let streamUrl = this._previewUrlCache.get(item.url);
-              if (!streamUrl) {
-                const res = await fetch(`${apiBase}/api/preview_url?url=${encodeURIComponent(item.url)}`);
-                if (!res.ok) return;
-                const payload = await res.json();
-                streamUrl = payload?.streamUrl;
-                if (streamUrl) this._previewUrlCache.set(item.url, streamUrl);
+          hoverTimer = setTimeout(() => {
+            if (!card.matches(":hover")) return;
+            previewVideo = document.createElement("video");
+            previewVideo.className = "save-card-preview-video";
+            previewVideo.src = `${apiBase}/api/preview_stream?url=${encodeURIComponent(item.url)}`;
+            previewVideo.muted = true;
+            previewVideo.loop = true;
+            previewVideo.playsInline = true;
+            previewVideo.autoplay = true;
+            previewVideo.addEventListener("canplay", () => {
+              previewVideo?.classList.add("is-playing");
+              progBar?.classList.add("is-active");
+            }, { once: true });
+            previewVideo.addEventListener("timeupdate", () => {
+              if (progFill && previewVideo?.duration > 0) {
+                progFill.style.width = `${Math.min(100, (previewVideo.currentTime / previewVideo.duration) * 100)}%`;
               }
-              if (!streamUrl || !card.matches(":hover")) return;
-              previewVideo = document.createElement("video");
-              previewVideo.className = "save-card-preview-video";
-              previewVideo.src = streamUrl;
-              previewVideo.muted = true;
-              previewVideo.loop = true;
-              previewVideo.playsInline = true;
-              previewVideo.autoplay = true;
-              previewVideo.addEventListener("canplay", () => previewVideo?.classList.add("is-playing"), { once: true });
-              previewVideo.addEventListener("error", () => previewVideo?.remove(), { once: true });
-              thumbWrap.appendChild(previewVideo);
-              previewVideo.play().catch(() => {});
-            } catch {}
-          }, 340);
+            });
+            previewVideo.addEventListener("error", () => {
+              previewVideo?.remove();
+              progBar?.classList.remove("is-active");
+            }, { once: true });
+            thumbWrap.appendChild(previewVideo);
+            previewVideo.play().catch(() => {});
+          }, 260);
         });
         card.addEventListener("mouseleave", () => {
           clearTimeout(hoverTimer);
+          progBar?.classList.remove("is-active");
+          if (progFill) progFill.style.width = "0%";
           if (previewVideo) {
             previewVideo.pause();
             previewVideo.src = "";
@@ -1925,6 +2088,7 @@ class CodevSaveApp {
     this.updateHeroGreeting();
     this.renderCounts();
     this.renderLibraryFolderMenu();
+    this.renderLibraryPlatformMenu();
     if (sync) this.syncCloudSettings();
   }
 
@@ -2019,14 +2183,14 @@ class CodevSaveApp {
       try {
         const cloud = await window.CodevFirebase?.loadAccount(user.uid);
         if (cloud?.records?.length) {
-          this.mergeCloudRecords(cloud.records);
+          this.mergeCloudRecords(cloud.records, { fromCache: false });
         } else if (this.items.length) {
           await window.CodevFirebase?.saveRecords(user.uid, this.items);
         }
         if (cloud?.settings) this.applyCloudSettings(cloud.settings);
 
         this.unsubscribeCloud = window.CodevFirebase?.watchAccount(user.uid, {
-          onRecords: records => this.mergeCloudRecords(records),
+          onRecords: (records, meta) => this.mergeCloudRecords(records, meta),
           onSettings: settings => this.applyCloudSettings(settings)
         });
       } catch {}
@@ -2087,17 +2251,30 @@ class CodevSaveApp {
     this.savedAccountsSubmenu.appendChild(addOther);
   }
 
-  mergeCloudRecords(cloudRecords) {
+  mergeCloudRecords(cloudRecords, meta = {}) {
     if (!Array.isArray(cloudRecords)) return;
-    const map = new Map();
-    [...this.items, ...cloudRecords].forEach(r => {
+    const cloudMap = new Map(cloudRecords.filter(r => r?.id).map(r => [r.id, r]));
+    const nextMap = new Map();
+
+    // Remove records explicitly deleted locally, and respect server-side deletes after first load
+    cloudRecords.forEach(r => {
       if (!r?.id) return;
-      const prev = map.get(r.id);
-      if (!prev || new Date(r.updatedAt || r.createdAt) >= new Date(prev.updatedAt || prev.createdAt)) {
-        map.set(r.id, r);
+      const deletedAt = this.deletedIds[r.id];
+      if (deletedAt && new Date(deletedAt) >= new Date(r.updatedAt || r.createdAt)) return;
+      nextMap.set(r.id, r);
+    });
+
+    // Preserve local-only records that have not yet landed on the cloud (or created before sign-in)
+    this.items.forEach(localItem => {
+      if (!localItem?.id || nextMap.has(localItem.id)) return;
+      const ageMs = Date.now() - new Date(localItem.updatedAt || localItem.createdAt).getTime();
+      if (!this.hasSyncedCloud || ageMs < 6000) {
+        nextMap.set(localItem.id, localItem);
       }
     });
-    this.items = [...map.values()];
+
+    if (!meta?.fromCache) this.hasSyncedCloud = true;
+    this.items = [...nextMap.values()];
     this.saveLocalJson("codevsave_items", this.items);
     this.renderAll();
   }
@@ -2120,7 +2297,7 @@ class CodevSaveApp {
   persistItems() {
     this.saveLocalJson("codevsave_items", this.items);
     if (this.currentUser?.uid && this.items.length) {
-      window.CodevFirebase?.saveRecords(this.currentUser.uid, this.items.slice(0, 30)).catch(() => {});
+      window.CodevFirebase?.saveRecords(this.currentUser.uid, this.items).catch(() => {});
     }
   }
 

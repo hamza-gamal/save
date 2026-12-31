@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -85,9 +85,9 @@
       </div>
 
       <div class="sidebar-action">
-        <button class="btn new-link-action" id="newLinkBtn" data-i18n-tooltip="newSaveShortcut" data-tooltip="New Save (.)">
-          <svg class="codev-ui-svg save-chevron-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4.5 6.5L12 12.8L19.5 6.5V12.8L12 19.2L4.5 12.8V6.5Z" fill="currentColor"/>
+        <button class="btn new-link-action" id="newLinkBtn" data-i18n-tooltip="newSaveShortcut" data-tooltip="New Save (.)" data-tooltip-pos="side">
+          <svg class="codev-ui-svg save-chevron-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 7l7 5.5L19 7v4.5L12 17l-7-5.5V7z"/>
           </svg>
           <span data-i18n="newSave">New Save</span>
         </button>
@@ -204,22 +204,22 @@
           <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
         </span>
       </button>
-      <button type="button" class="rail-action" id="railNewLinkBtn" data-i18n-tooltip="newSaveShortcut" data-tooltip="New Save (.)" aria-label="New Save">
-        <svg class="codev-ui-svg save-chevron-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M4.5 6.5L12 12.8L19.5 6.5V12.8L12 19.2L4.5 12.8V6.5Z" fill="currentColor"/>
+      <button type="button" class="rail-action" id="railNewLinkBtn" data-i18n-tooltip="newSaveShortcut" data-tooltip="New Save (.)" data-tooltip-pos="side" aria-label="New Save">
+        <svg class="codev-ui-svg save-chevron-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 7l7 5.5L19 7v4.5L12 17l-7-5.5V7z"/>
         </svg>
       </button>
-      <button type="button" class="rail-action" id="railLibraryBtn" title="Library" aria-label="Library">
+      <button type="button" class="rail-action" id="railLibraryBtn" data-i18n-tooltip="library" data-tooltip="Library" data-tooltip-pos="side" aria-label="Library">
         <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="4" y="4" width="4" height="16" rx="1"/>
           <rect x="10" y="4" width="4" height="16" rx="1"/>
           <path d="M16 5.2l3.8-.9 2.4 15.1-3.8.9Z"/>
         </svg>
       </button>
-      <button type="button" class="rail-action" id="railSearchBtn" title="Search saved links" aria-label="Search">
+      <button type="button" class="rail-action" id="railSearchBtn" data-i18n-tooltip="searchSaves" data-tooltip="Search saved links" data-tooltip-pos="side" aria-label="Search">
         <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
-      <button type="button" class="rail-action active" id="railAllBtn" title="All Saves" aria-label="All Saves">
+      <button type="button" class="rail-action active" id="railAllBtn" data-i18n-tooltip="allSaves" data-tooltip="All Saves" data-tooltip-pos="side" aria-label="All Saves">
         <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 4.5-9 4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/></svg>
       </button>
       <button type="button" class="rail-action" id="railPinnedBtn" title="Pinned" aria-label="Pinned" aria-expanded="false">
@@ -284,8 +284,8 @@
                   <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
                 </button>
                 <button type="submit" class="btn-inspect btn-icon-only" id="inspectBtn" data-i18n-tooltip="inspectTooltip" data-tooltip="Get Media" aria-label="Get Media">
-                  <svg class="codev-ui-svg save-chevron-svg" style="width:19px;height:19px;" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M4 6L12 12.8L20 6V12.5L12 19.4L4 12.5V6Z" fill="currentColor"/>
+                  <svg class="codev-ui-svg save-chevron-svg" style="width:19px;height:19px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 7l7 5.5L19 7v4.5L12 17l-7-5.5V7z"/>
                   </svg>
                 </button>
               </div>
@@ -338,8 +338,15 @@
               </div>
 
               <div class="result-folder-bar">
-                <label for="resultCollectionSelect" data-i18n="saveToCollection">Collection:</label>
-                <select id="resultCollectionSelect"></select>
+                <span class="result-folder-caption" data-i18n="saveToCollection">Collection:</span>
+                <div class="library-folder-dropdown" id="resultCollectionDropdown">
+                  <button type="button" class="library-folder-trigger result-folder-trigger" id="resultCollectionBtn" aria-expanded="false">
+                    <svg class="codev-ui-svg" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                    <span id="resultCollectionLabel">General</span>
+                    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                  </button>
+                  <div class="library-folder-menu" id="resultCollectionMenu" hidden></div>
+                </div>
               </div>
 
               <div class="format-tabs" id="formatTabs">
@@ -385,11 +392,15 @@
                 </button>
                 <div class="library-folder-menu" id="libraryFolderMenu" hidden></div>
               </div>
+              <div class="library-folder-dropdown" id="libraryPlatformDropdown">
+                <button type="button" class="library-folder-trigger" id="libraryPlatformBtn" aria-expanded="false">
+                  <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                  <span id="libraryPlatformLabel" data-i18n="allPlatforms">All Platforms</span>
+                  <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="library-folder-menu" id="libraryPlatformMenu" hidden></div>
+              </div>
               <div class="library-quick-actions">
-                <div class="library-inline-search">
-                  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                  <input type="search" id="libraryInlineSearch" placeholder="Filter..." data-i18n-placeholder="filterLibrary" autocomplete="off" />
-                </div>
                 <button type="button" class="icon-btn library-tool-icon" id="libraryImportFileBtn" data-i18n-tooltip="importMedia" data-tooltip="Add File" aria-label="Add File">
                   <i class="fa-solid fa-plus" aria-hidden="true"></i>
                 </button>
@@ -626,6 +637,6 @@
   <!-- Floating Toast + Undo Bar -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
