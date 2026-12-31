@@ -590,8 +590,6 @@ class CodevSaveApp {
     this.railNewLinkBtn?.addEventListener("click", focusAndPaste);
     this.mobileNewBtn?.addEventListener("click", focusAndPaste);
     this.sidebarBrandToggle?.addEventListener("click", () => this.setView("home", "all"));
-    this.navLibraryBtn?.addEventListener("click", () => this.setView("library", "all"));
-    this.railLibraryBtn?.addEventListener("click", () => this.setView("library", "all"));
     this.openFullLibBtn?.addEventListener("click", () => this.setView("library", "all"));
 
     this.navAllBtn?.addEventListener("click", () => this.setView("library", "all"));
@@ -983,20 +981,86 @@ class CodevSaveApp {
 
   initSidebarResize() {
     if (!this.sidebar || !this.sidebarResizeHandle) return;
+    const saved = Number(localStorage.getItem("codevsave_sidebar_width"));
+    const minimum = 248;
+    const collapseThreshold = 135;
+    const collapsedWidth = 58;
+    const initialWidth = Number.isFinite(saved) && saved >= minimum ? saved : 268;
+    this.sidebar.style.width = `${initialWidth}px`;
+    this.sidebar.style.flexBasis = `${initialWidth}px`;
+    const getMaxWidth = () => Math.min(440, window.innerWidth * 0.58);
+    const updateHandlePosition = () => {
+      if (window.innerWidth <= 730) return;
+      const edge = document.body.classList.contains("sidebar-collapsed")
+        ? collapsedWidth
+        : this.sidebar.getBoundingClientRect().width;
+      this.sidebarResizeHandle.style.insetInlineStart = `${edge}px`;
+    };
+    this._updateSidebarResizeHandle = updateHandlePosition;
+    updateHandlePosition();
+
+    let startX = 0;
+    let startWidth = initialWidth;
+    let lastValidWidth = initialWidth;
     let dragging = false;
+    let startedCollapsed = false;
+
+    const directionDelta = (event, origin) => (document.documentElement.dir === "rtl" ? origin - event.clientX : event.clientX - origin);
+
     this.sidebarResizeHandle.addEventListener("pointerdown", e => {
       if (window.innerWidth <= 730) return;
+      startedCollapsed = document.body.classList.contains("sidebar-collapsed");
+      startX = e.clientX;
+      startWidth = startedCollapsed ? collapsedWidth : this.sidebar.getBoundingClientRect().width;
+      lastValidWidth = Math.max(minimum, parseFloat(this.sidebar.style.width) || initialWidth);
       dragging = true;
-      this.sidebarResizeHandle.setPointerCapture?.(e.pointerId);
+      try { this.sidebarResizeHandle.setPointerCapture?.(e.pointerId); } catch {}
+      document.body.classList.add("sidebar-resizing");
+      e.preventDefault();
     });
-    window.addEventListener("pointermove", e => {
+
+    this.sidebarResizeHandle.addEventListener("pointermove", e => {
       if (!dragging) return;
-      const isRtl = document.documentElement.dir === "rtl";
-      const w = isRtl ? window.innerWidth - e.clientX : e.clientX;
-      const clamped = Math.max(210, Math.min(390, w));
-      document.documentElement.style.setProperty("--sidebar-width", `${clamped}px`);
+      const width = startWidth + directionDelta(e, startX);
+      const maxWidth = getMaxWidth();
+      if (startedCollapsed) {
+        if (width < collapseThreshold) return;
+        if (document.body.classList.contains("sidebar-collapsed")) this.toggleSidebar(true);
+        const clamped = Math.max(minimum, Math.min(width, maxWidth));
+        lastValidWidth = clamped;
+        this.sidebar.style.width = `${clamped}px`;
+        this.sidebar.style.flexBasis = `${clamped}px`;
+        updateHandlePosition();
+        return;
+      }
+      if (width < collapseThreshold) {
+        dragging = false;
+        document.body.classList.remove("sidebar-resizing");
+        this.sidebar.style.width = `${lastValidWidth}px`;
+        this.sidebar.style.flexBasis = `${lastValidWidth}px`;
+        this.toggleSidebar(false);
+        updateHandlePosition();
+        return;
+      }
+      const clamped = Math.max(minimum, Math.min(width, maxWidth));
+      lastValidWidth = clamped;
+      this.sidebar.style.width = `${clamped}px`;
+      this.sidebar.style.flexBasis = `${clamped}px`;
+      updateHandlePosition();
     });
-    window.addEventListener("pointerup", () => { dragging = false; });
+
+    const finishDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove("sidebar-resizing");
+      const finalW = Math.max(minimum, Math.round(parseFloat(this.sidebar.style.width) || lastValidWidth));
+      localStorage.setItem("codevsave_sidebar_width", String(finalW));
+      updateHandlePosition();
+    };
+    this.sidebarResizeHandle.addEventListener("pointerup", finishDrag);
+    this.sidebarResizeHandle.addEventListener("pointercancel", finishDrag);
+    window.addEventListener("resize", updateHandlePosition);
+    this.sidebar.addEventListener("transitionend", updateHandlePosition);
   }
 
   toggleSidebar(open) {
@@ -1006,9 +1070,18 @@ class CodevSaveApp {
       this.sidebarOverlay?.classList.toggle("active", willOpen);
       return;
     }
-    const collapse = typeof open === "boolean" ? !open : !document.body.classList.contains("sidebar-collapsed");
-    document.body.classList.toggle("sidebar-collapsed", collapse);
-    localStorage.setItem("codevsave_sidebar_collapsed", String(collapse));
+    const willOpen = typeof open === "boolean" ? open : document.body.classList.contains("sidebar-collapsed");
+    if (willOpen) {
+      const saved = Number(localStorage.getItem("codevsave_sidebar_width"));
+      const w = Number.isFinite(saved) && saved >= 248 ? saved : 268;
+      this.sidebar.style.width = `${w}px`;
+      this.sidebar.style.flexBasis = `${w}px`;
+    } else {
+      this.sidebar.style.flexBasis = "0px";
+    }
+    document.body.classList.toggle("sidebar-collapsed", !willOpen);
+    localStorage.setItem("codevsave_sidebar_collapsed", String(!willOpen));
+    this._updateSidebarResizeHandle?.();
   }
 
   getApiBase() {
@@ -2089,6 +2162,7 @@ class CodevSaveApp {
     this.renderCounts();
     this.renderLibraryFolderMenu();
     this.renderLibraryPlatformMenu();
+    this._updateSidebarResizeHandle?.();
     if (sync) this.syncCloudSettings();
   }
 
