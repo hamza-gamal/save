@@ -27,6 +27,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Range", "Accept-Ranges", "Content-Length"],
 )
 
 PREVIEW_STREAM_CACHE: dict[str, tuple[str, dict[str, str]]] = {}
@@ -347,8 +348,10 @@ def cache_preview_entry(page_url: str, info: dict[str, Any], ydl: Any = None) ->
             continue
         has_audio = bool(f.get("acodec") and f.get("acodec") != "none")
         is_h264 = ("avc" in vcodec.lower()) or ("h264" in vcodec.lower())
+        is_dash = "dash" in (f.get("container") or "").lower() or bool(f.get("fragments"))
         score = (
-            (20 if has_audio else 0)
+            (30 if not is_dash else 0)
+            + (20 if has_audio else 0)
             + (15 if ext == "mp4" else 0)
             + (10 if is_h264 else 0)
             + (8 if 140 <= height <= 480 else (4 if height <= 720 else 1))

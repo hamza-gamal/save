@@ -1946,44 +1946,78 @@ class CodevSaveApp {
       if ((item.mediaType || "video") === "video" && thumbWrap && /^https?:/i.test(item.url || "")) {
         let hoverTimer = null;
         let previewVideo = null;
+        let previewAbort = null;
+        let previewBlobUrl = null;
         card.addEventListener("mouseenter", () => {
           const apiBase = this.getApiBase();
           if (!apiBase || window.matchMedia?.("(hover: none)").matches) return;
           hoverTimer = setTimeout(() => {
             if (!card.matches(":hover")) return;
+            const streamEndpoint = `${apiBase}/api/preview_stream?url=${encodeURIComponent(item.url)}`;
             previewVideo = document.createElement("video");
             previewVideo.className = "save-card-preview-video";
-            previewVideo.src = `${apiBase}/api/preview_stream?url=${encodeURIComponent(item.url)}`;
+            previewVideo.crossOrigin = "anonymous";
+            previewVideo.preload = "auto";
             previewVideo.muted = true;
             previewVideo.loop = true;
             previewVideo.playsInline = true;
             previewVideo.autoplay = true;
-            previewVideo.addEventListener("canplay", () => {
+            let triedBlobFallback = false;
+            const startPlaying = () => {
               previewVideo?.classList.add("is-playing");
               progBar?.classList.add("is-active");
-            }, { once: true });
+              previewVideo?.play().catch(() => {});
+            };
+            previewVideo.addEventListener("canplay", startPlaying, { once: true });
             previewVideo.addEventListener("timeupdate", () => {
               if (progFill && previewVideo?.duration > 0) {
                 progFill.style.width = `${Math.min(100, (previewVideo.currentTime / previewVideo.duration) * 100)}%`;
               }
             });
-            previewVideo.addEventListener("error", () => {
+            previewVideo.addEventListener("error", async () => {
+              if (!triedBlobFallback && card.matches(":hover") && previewVideo) {
+                triedBlobFallback = true;
+                try {
+                  previewAbort = new AbortController();
+                  const resp = await fetch(streamEndpoint, {
+                    headers: { Range: "bytes=0-3145727" },
+                    signal: previewAbort.signal
+                  });
+                  if (resp.ok) {
+                    const blob = await resp.blob();
+                    if (blob.size > 0 && card.matches(":hover") && previewVideo) {
+                      previewBlobUrl = URL.createObjectURL(blob);
+                      previewVideo.removeAttribute("crossorigin");
+                      previewVideo.src = previewBlobUrl;
+                      previewVideo.load();
+                      return;
+                    }
+                  }
+                } catch {}
+              }
               previewVideo?.remove();
               progBar?.classList.remove("is-active");
-            }, { once: true });
+            });
+            previewVideo.src = streamEndpoint;
             thumbWrap.appendChild(previewVideo);
             previewVideo.play().catch(() => {});
-          }, 260);
+          }, 220);
         });
         card.addEventListener("mouseleave", () => {
           clearTimeout(hoverTimer);
+          previewAbort?.abort();
+          previewAbort = null;
           progBar?.classList.remove("is-active");
           if (progFill) progFill.style.width = "0%";
           if (previewVideo) {
             previewVideo.pause();
-            previewVideo.src = "";
+            previewVideo.removeAttribute("src");
             previewVideo.remove();
             previewVideo = null;
+          }
+          if (previewBlobUrl) {
+            URL.revokeObjectURL(previewBlobUrl);
+            previewBlobUrl = null;
           }
         });
       }

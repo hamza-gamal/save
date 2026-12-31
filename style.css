@@ -1553,6 +1553,9 @@ body[data-theme="light"] .url-suggest-dropdown { background: #ffffff; border-col
   background: rgba(225, 29, 72, 0.88);
   border-color: rgba(251, 113, 133, 0.75);
 }
+.save-card-thumb:has(.save-card-preview-video.is-playing) .save-card-play {
+  opacity: 0;
+}
 
 .save-card-body { padding: 10px 11px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .save-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
