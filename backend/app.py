@@ -11,7 +11,7 @@ from typing import Any, Optional
 
 import httpx
 import yt_dlp
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -332,18 +332,35 @@ def health():
 
 def cache_preview_entry(page_url: str, info: dict[str, Any]) -> None:
     fmts = info.get("formats") or []
-    cand = None
-    for f in reversed(fmts):
-        if f.get("url") and f.get("vcodec") != "none" and (f.get("height") or 0) <= 480 and (f.get("ext") == "mp4"):
-            cand = f
-            break
-    if not cand:
-        cand = next((f for f in reversed(fmts) if f.get("url") and f.get("vcodec") != "none"), None)
-    stream_url = (cand or {}).get("url") or info.get("url")
+    best_cand = None
+    best_score = -1
+    for f in fmts:
+        url = f.get("url")
+        vcodec = f.get("vcodec")
+        proto = (f.get("protocol") or "").lower()
+        ext = (f.get("ext") or "").lower()
+        height = f.get("height") or 0
+        if not url or not vcodec or vcodec == "none":
+            continue
+        if proto not in ("https", "http") or "m3u8" in proto:
+            continue
+        has_audio = bool(f.get("acodec") and f.get("acodec") != "none")
+        is_h264 = ("avc" in vcodec.lower()) or ("h264" in vcodec.lower())
+        score = (
+            (20 if has_audio else 0)
+            + (15 if ext == "mp4" else 0)
+            + (10 if is_h264 else 0)
+            + (8 if 140 <= height <= 480 else (4 if height <= 720 else 1))
+        )
+        if score > best_score:
+            best_score = score
+            best_cand = f
+
+    stream_url = (best_cand or {}).get("url") or info.get("url")
     if stream_url:
         if len(PREVIEW_STREAM_CACHE) >= 80:
             PREVIEW_STREAM_CACHE.clear()
-        hdrs = dict(info.get("http_headers") or (cand or {}).get("http_headers") or {})
+        hdrs = dict((best_cand or {}).get("http_headers") or info.get("http_headers") or {})
         PREVIEW_STREAM_CACHE[page_url] = (stream_url, hdrs)
 
 
@@ -384,13 +401,12 @@ async def inspect_url(payload: InspectRequest):
 
 
 @app.get("/api/preview_stream")
-async def proxy_preview_stream(url: str = Query(...)):
-    """Proxy progressive preview stream so muted card hover video works across platforms without CORS/cookie issues."""
+async def proxy_preview_stream(request: Request, url: str = Query(...)):
+    """Proxy progressive preview stream with HTTP Range forwarding for smooth card hover playback."""
     clean_url = validate_public_url(url)
     entry = PREVIEW_STREAM_CACHE.get(clean_url)
     if not entry:
         opts = build_ydl_base_opts()
-        opts["format"] = "best[height<=480][ext=mp4]/best[ext=mp4]/best"
         try:
             with yt_dlp.YoutubeDL(opts) as ydl:
                 info = ydl.extract_info(clean_url, download=False)
@@ -410,18 +426,41 @@ async def proxy_preview_stream(url: str = Query(...)):
     }
     if hdrs.get("Referer"):
         req_headers["Referer"] = hdrs["Referer"]
+    range_hdr = request.headers.get("range")
+    if range_hdr:
+        req_headers["Range"] = range_hdr
 
-    async def stream_gen():
-        async with httpx.AsyncClient(follow_redirects=True, timeout=20.0) as client:
-            async with client.stream("GET", stream_url, headers=req_headers) as r:
-                r.raise_for_status()
-                async for chunk in r.aiter_bytes(65536):
-                    yield chunk
+    client = httpx.AsyncClient(follow_redirects=True, timeout=20.0)
+    req = client.build_request("GET", stream_url, headers=req_headers)
+    upstream = await client.send(req, stream=True)
+    if upstream.status_code >= 400:
+        await upstream.aclose()
+        await client.aclose()
+        raise HTTPException(status_code=404, detail="Preview stream blocked")
+
+    resp_headers = {
+        "Accept-Ranges": "bytes",
+        "Cache-Control": "public, max-age=1800",
+    }
+    for h in ("content-range", "content-length"):
+        val = upstream.headers.get(h)
+        if val:
+            resp_headers[h.title()] = val
+    media_type = (upstream.headers.get("content-type") or "video/mp4").split(";")[0]
+
+    async def body_iter():
+        try:
+            async for chunk in upstream.aiter_bytes(65536):
+                yield chunk
+        finally:
+            await upstream.aclose()
+            await client.aclose()
 
     return StreamingResponse(
-        stream_gen(),
-        media_type="video/mp4",
-        headers={"Cache-Control": "public, max-age=1800"},
+        body_iter(),
+        status_code=upstream.status_code,
+        media_type=media_type,
+        headers=resp_headers,
     )
 
 

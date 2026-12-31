@@ -1,37 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="cgTop" x1="27" y1="8" x2="52" y2="25" gradientUnits="userSpaceOnUse">
+    <linearGradient id="fgTop" x1="22" y1="2" x2="58" y2="24" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#ff3b5c"/>
       <stop offset="1" stop-color="#e11d48"/>
     </linearGradient>
-    <linearGradient id="cgLeftTop" x1="13" y1="15" x2="29" y2="30" gradientUnits="userSpaceOnUse">
+    <linearGradient id="fgLeftTop" x1="4" y1="10" x2="26" y2="30" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#ff2e52"/>
       <stop offset="1" stop-color="#fb3f60"/>
     </linearGradient>
-    <linearGradient id="cgLeftLow" x1="13" y1="30" x2="36" y2="55" gradientUnits="userSpaceOnUse">
+    <linearGradient id="fgLeftLow" x1="4" y1="30" x2="34" y2="62" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#e11d48"/>
       <stop offset="1" stop-color="#be123c"/>
     </linearGradient>
-    <linearGradient id="cgBottom" x1="34" y1="45" x2="53" y2="55" gradientUnits="userSpaceOnUse">
+    <linearGradient id="fgBottom" x1="32" y1="48" x2="58" y2="62" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#9f1239"/>
       <stop offset="0.55" stop-color="#e11d48"/>
       <stop offset="1" stop-color="#ff2e52"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0b0b0f"/>
-  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="rgba(255,255,255,0.09)" stroke-width="1.5"/>
-
-  <!-- Origami C: Dark under-fold top-center -->
-  <path d="M27.5 8.5H41L35 17.5H27.5V8.5Z" fill="#be123c"/>
-  <!-- Origami C: Top-right diagonal arm -->
-  <path d="M27.5 8.5H41L52.5 20L46 26L27.5 8.5Z" fill="url(#cgTop)"/>
-  <!-- Origami C: Upper-left rounded chamfer fold -->
-  <path d="M27.5 8.5L32.5 16L22.5 24.5L13.5 32.5V21.5C13.5 19.8 14.2 18.2 15.5 17.1L27.5 8.5Z" fill="url(#cgLeftTop)"/>
-  <!-- Origami C: Lower-left wall + bottom base ribbon -->
-  <path d="M13.5 32.5L22.5 24.5V40.5L29 46.5H36.5L41 55.5H27.5L15.5 46.9C14.2 45.8 13.5 44.2 13.5 42.5V32.5Z" fill="url(#cgLeftLow)"/>
-  <!-- Origami C: Bottom-right inner bevel + flat cut tongue -->
-  <path d="M35 46.5L40 44H52.5L41 55.5L35 46.5Z" fill="url(#cgBottom)"/>
-
-  <!-- Bold Sharp White Geometric Chevron -->
-  <path d="M35.2 20L45.1 28.4L55 20V31.2L45.1 40L35.2 31.2V20Z" fill="#ffffff"/>
+  <path d="M23 2H42L33 14.5H23V2Z" fill="#be123c"/>
+  <path d="M23 2H42L58 18L49 26.5L23 2Z" fill="url(#fgTop)"/>
+  <path d="M23 2L30 12.5L16.5 24.5L4 35.5V20C4 17.5 5 15.2 6.8 13.6L23 2Z" fill="url(#fgLeftTop)"/>
+  <path d="M4 35.5L16.5 24.5V43.5L25.5 51.5H36L42 62H23L6.8 50.4C5 48.8 4 46.5 4 44V35.5Z" fill="url(#fgLeftLow)"/>
+  <path d="M33.5 51.5L40.5 48H58L42 62L33.5 51.5Z" fill="url(#fgBottom)"/>
+  <path d="M34.5 18L48 29.5L61.5 18V33.5L48 45.5L34.5 33.5V18Z" fill="#ffffff"/>
 </svg>

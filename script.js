@@ -834,12 +834,17 @@ class CodevSaveApp {
       const rect = e.currentTarget.getBoundingClientRect();
       const dropW = 244;
       const isRtl = document.documentElement.dir === "rtl";
-      let leftPos = isRtl ? rect.right - dropW : rect.left;
+      const isCollapsedRail = document.body.classList.contains("sidebar-collapsed") && e.currentTarget === this.railAuthBtn;
+      let leftPos = isCollapsedRail
+        ? (isRtl ? rect.left - dropW - 8 : rect.right + 8)
+        : (isRtl ? rect.right - dropW : rect.left);
       leftPos = Math.max(10, Math.min(leftPos, window.innerWidth - dropW - 10));
       this.userProfileDropdown.style.display = "block";
       this.userProfileDropdown.style.right = "auto";
       this.userProfileDropdown.style.left = `${leftPos}px`;
-      this.userProfileDropdown.style.bottom = `${window.innerHeight - rect.top + 8}px`;
+      this.userProfileDropdown.style.bottom = isCollapsedRail
+        ? `${Math.max(10, window.innerHeight - rect.bottom)}px`
+        : `${window.innerHeight - rect.top + 8}px`;
     };
     this.authBtn?.addEventListener("click", onAvatarClick);
     this.railAuthBtn?.addEventListener("click", onAvatarClick);
@@ -1719,18 +1724,22 @@ class CodevSaveApp {
       { key: "soundcloud", label: this.t("platformSoundCloud"), icon: '<i class="fa-brands fa-soundcloud"></i>' },
       { key: "direct", label: this.t("platformDirect"), icon: '<i class="fa-solid fa-file-arrow-down"></i>' },
       { key: "others", label: this.t("platformOthers"), icon: '<i class="fa-solid fa-ellipsis"></i>' }
+    ].map(p => ({
+      ...p,
+      count: p.key === "all" ? this.items.length : this.items.filter(i => this.platformKey(i.platform) === p.key).length
+    }));
+    const sortedPlatforms = [
+      platforms[0],
+      ...platforms.slice(1).sort((a, b) => b.count - a.count)
     ];
-    const active = platforms.find(p => p.key === this.platformFilter) || platforms[0];
+    const active = sortedPlatforms.find(p => p.key === this.platformFilter) || sortedPlatforms[0];
     this.libraryPlatformLabel.textContent = active.label;
     this.libraryPlatformMenu.innerHTML = "";
-    platforms.forEach(p => {
-      const count = p.key === "all"
-        ? this.items.length
-        : this.items.filter(i => this.platformKey(i.platform) === p.key).length;
+    sortedPlatforms.forEach(p => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `library-folder-option ${p.key === this.platformFilter ? "active" : ""}`;
-      btn.innerHTML = `<span><span style="display:inline-block;width:18px;margin-inline-end:6px;opacity:0.85;">${p.icon}</span>${this.escapeHtml(p.label)}</span><small>${count}</small>`;
+      btn.innerHTML = `<span><span style="display:inline-block;width:18px;margin-inline-end:6px;opacity:0.85;">${p.icon}</span>${this.escapeHtml(p.label)}</span><small>${p.count}</small>`;
       btn.addEventListener("click", () => {
         this.platformFilter = p.key;
         this.libraryPlatformMenu.hidden = true;
@@ -1763,10 +1772,10 @@ class CodevSaveApp {
     };
 
     addOption("all", this.t("allFolders"), this.items.length);
-    this.collections.forEach(cat => {
-      const count = this.items.filter(i => i.collection === cat).length;
-      addOption(cat, cat, count);
-    });
+    [...this.collections]
+      .map(cat => ({ cat, count: this.items.filter(i => i.collection === cat).length }))
+      .sort((a, b) => b.count - a.count)
+      .forEach(({ cat, count }) => addOption(cat, cat, count));
   }
 
   renderCounts() {

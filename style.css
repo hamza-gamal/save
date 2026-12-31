@@ -71,6 +71,11 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+button, input, select, textarea { font-family: inherit; }
+
+html[lang="ar"],
+html[lang="ar"] body,
+html[dir="rtl"],
 html[dir="rtl"] body { font-family: var(--font-ar); }
 
 .visually-hidden {
@@ -176,13 +181,13 @@ body.splash-active .app-layout { opacity: 0 !important; visibility: hidden !impo
 }
 
 body.sidebar-collapsed .sidebar {
-  width: 0;
-  flex: 0 0 0;
-  padding-inline: 0;
-  border-inline-end: 0;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
+  width: 0 !important;
+  flex: 0 0 0 !important;
+  padding-inline: 0 !important;
+  border-inline-end: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 .sidebar-resize-handle {
@@ -1430,9 +1435,7 @@ body[data-theme="light"] .url-suggest-dropdown { background: #ffffff; border-col
   inset-inline-end: 8px;
   width: 22px;
   height: 22px;
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72));
   z-index: 3;
   pointer-events: none;
 }
