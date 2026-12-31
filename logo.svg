@@ -1,21 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="csBg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f43f5e"/>
-      <stop offset="0.55" stop-color="#e11d48"/>
-      <stop offset="1" stop-color="#9f1239"/>
-    </linearGradient>
-    <linearGradient id="csArrow" x1="32" y1="21" x2="32" y2="44" gradientUnits="userSpaceOnUse">
+    <linearGradient id="cFacetTop" x1="16" y1="10" x2="48" y2="28" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fb7185"/>
+      <stop offset="1" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="cFacetLeft" x1="11" y1="18" x2="26" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f43f5e"/>
       <stop offset="1" stop-color="#be123c"/>
     </linearGradient>
+    <linearGradient id="cFacetBottom" x1="18" y1="54" x2="49" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e11d48"/>
+      <stop offset="1" stop-color="#9f1239"/>
+    </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#csBg)"/>
-  <rect x="3" y="3" width="58" height="58" rx="15" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
-  <!-- Bold Snaptube-inspired rounded media frame on CODEV crimson emblem -->
-  <rect x="11" y="15" width="42" height="34" rx="10.5" fill="#ffffff"/>
-  <!-- Segmented bold downward capture arrow -->
-  <rect x="27" y="20.5" width="10" height="3.6" rx="1.2" fill="url(#csArrow)"/>
-  <rect x="27" y="25.6" width="10" height="3.6" rx="1.2" fill="url(#csArrow)"/>
-  <path d="M27 30.7h10v3.2h4.2c1.1 0 1.65 1.32.88 2.1l-9.2 9.15a1.25 1.25 0 0 1-1.76 0l-9.2-9.15c-.77-.78-.22-2.1.88-2.1H27v-3.2Z" fill="url(#csArrow)"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#09090d"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="rgba(255,255,255,0.09)" stroke-width="1.5"/>
+  <!-- Faceted geometric CODEV Crimson 'C' -->
+  <path d="M29 10L47 21L41 26L28 18.5L21 22.5L13 18.2L29 10Z" fill="url(#cFacetTop)"/>
+  <path d="M13 18.2L21 22.5V41.5L13 45.8V18.2Z" fill="url(#cFacetLeft)"/>
+  <path d="M13 45.8L21 41.5L28 45.5L41 38L47 43L29 54L13 45.8Z" fill="url(#cFacetBottom)"/>
+  <!-- Bold crisp geometric downward chevron arrow inside 'C' -->
+  <path d="M35.5 23.5L44.5 30.8L53.5 23.5V34.2L44.5 41.5L35.5 34.2V23.5Z" fill="#ffffff"/>
 </svg>

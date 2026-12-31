@@ -1,10 +1,10 @@
-const CACHE_NAME = "codev-save-offline-v5";
+const CACHE_NAME = "codev-save-offline-v6";
 const APP_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./style.css?v=5",
-  "./script.js?v=5",
+  "./style.css?v=6",
+  "./script.js?v=6",
   "./firebase-config.js?v=2",
   "./logo.svg",
   "./images/codev-brand.png"

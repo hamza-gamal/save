@@ -761,7 +761,7 @@ class CodevSaveApp {
       if (id) this.deleteItemsWithUndo([id]);
     });
 
-    // Auth & Dropdown (Always opens profile menu first even when signed out!)
+    // Auth & Dropdown (Always opens profile menu first even when signed out, anchored cleanly in LTR/RTL)
     const onAvatarClick = e => {
       e.stopPropagation();
       const isHidden = this.userProfileDropdown.style.display === "none" || !this.userProfileDropdown.style.display;
@@ -772,9 +772,14 @@ class CodevSaveApp {
       if (this.dropdownSignInBtn) this.dropdownSignInBtn.hidden = Boolean(this.currentUser);
       this.renderSavedAccountsSubmenu();
       const rect = e.currentTarget.getBoundingClientRect();
+      const dropW = 244;
+      const isRtl = document.documentElement.dir === "rtl";
+      let leftPos = isRtl ? rect.right - dropW : rect.left;
+      leftPos = Math.max(10, Math.min(leftPos, window.innerWidth - dropW - 10));
       this.userProfileDropdown.style.display = "block";
+      this.userProfileDropdown.style.right = "auto";
+      this.userProfileDropdown.style.left = `${leftPos}px`;
       this.userProfileDropdown.style.bottom = `${window.innerHeight - rect.top + 8}px`;
-      this.userProfileDropdown.style.insetInlineStart = `${Math.max(10, Math.min(rect.left, window.innerWidth - 256))}px`;
     };
     this.authBtn?.addEventListener("click", onAvatarClick);
     this.railAuthBtn?.addEventListener("click", onAvatarClick);
@@ -942,10 +947,7 @@ class CodevSaveApp {
     if ((hostname === "127.0.0.1" || hostname === "localhost") && protocol.startsWith("http")) {
       return origin;
     }
-    if (protocol === "file:") {
-      return "http://127.0.0.1:8787";
-    }
-    return "";
+    return "http://127.0.0.1:8787";
   }
 
   async checkBackendHealth(showToastFeedback = false) {
@@ -1078,6 +1080,29 @@ class CodevSaveApp {
       }
       this.renderResultCard(data);
     } catch (err) {
+      // Client-side instant fallback for direct media links (.mp4/.mp3/.jpg/...) when backend is offline
+      const directMatch = url.match(/\/([^/?#]+)\.(mp4|webm|mov|mp3|m4a|wav|ogg|flac|jpg|jpeg|png|webp|gif)(\?.*)?$/i);
+      if (directMatch) {
+        const ext = directMatch[2].toLowerCase();
+        const kind = /mp3|m4a|wav|ogg|flac/.test(ext) ? "audio" : (/jpg|jpeg|png|webp|gif/.test(ext) ? "image" : "video");
+        const directData = {
+          url,
+          platform: "Direct",
+          title: decodeURIComponent(directMatch[1]).slice(0, 80) || "Direct Media",
+          author: "Direct Link",
+          duration: null,
+          thumbnail: kind === "image" ? url : null,
+          thumbnailProxy: "",
+          formats: {
+            [kind]: [{ id: "direct_1", kind, formatId: "direct", directUrl: url, label: `${ext.toUpperCase()} Direct`, ext, note: "Direct File" }]
+          }
+        };
+        this.activeInspection = directData;
+        this.activeFormatTab = kind;
+        if (this.prefs.autoSave) this.ensureSavedRecord(directData);
+        this.renderResultCard(directData);
+        return;
+      }
       const raw = err?.message || "";
       const friendly = /failed to fetch|network|abort/i.test(raw) ? this.t("serverOfflineHint") : (raw || this.t("serverOfflineHint"));
       this.showToast(friendly);
@@ -1191,6 +1216,18 @@ class CodevSaveApp {
   }
 
   triggerDownload(media, opt) {
+    if (opt?.directUrl) {
+      this.showToast(this.t("preparingDownload"));
+      const a = document.createElement("a");
+      a.href = opt.directUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.download = media.title || "";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 1200);
+      return;
+    }
     const base = this.getApiBase();
     if (!base) {
       this.showToast(this.t("serverOffline"));
@@ -1882,6 +1919,9 @@ class CodevSaveApp {
       else if (st === "ok") this.backendTestStatus.textContent = `${this.t("backendConnected")}${this.backendHealth.version ? ` (yt-dlp ${this.backendHealth.version})` : ""}`;
       else if (st === "err") this.backendTestStatus.textContent = this.t("backendUnreachable");
     }
+    if (this.clipboardDetectText) {
+      this.clipboardDetectText.textContent = this.t("clipboardFound");
+    }
     this.updateHeroGreeting();
     this.renderCounts();
     this.renderLibraryFolderMenu();
@@ -1945,7 +1985,10 @@ class CodevSaveApp {
         if (this.savedAccountsSubmenu) this.savedAccountsSubmenu.hidden = true;
         if (this.dropdownAuthDivider) this.dropdownAuthDivider.hidden = true;
         if (this.dropdownSignOutBtn) this.dropdownSignOutBtn.hidden = true;
-        this.updateHeroGreeting();
+        if (this.clipboardDetectText) {
+      this.clipboardDetectText.textContent = this.t("clipboardFound");
+    }
+    this.updateHeroGreeting();
         return;
       }
 
@@ -1968,7 +2011,10 @@ class CodevSaveApp {
       if (this.authAvatar) this.authAvatar.innerHTML = avatarHtml;
       if (this.railAuthBtn) this.railAuthBtn.innerHTML = avatarHtml;
       if (this.dropdownUserAvatar) this.dropdownUserAvatar.innerHTML = avatarHtml;
-      this.updateHeroGreeting();
+      if (this.clipboardDetectText) {
+      this.clipboardDetectText.textContent = this.t("clipboardFound");
+    }
+    this.updateHeroGreeting();
 
       try {
         const cloud = await window.CodevFirebase?.loadAccount(user.uid);
