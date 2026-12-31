@@ -3,8 +3,23 @@ const CODEVSAVE_I18N = {
     appName: "CodevSave",
     guestTitle: "Guest Session",
     openFullLibrary: "Open Full Library",
-    filterLibrary: "Filter library...",
+    filterLibrary: "Filter...",
     importMedia: "Add File",
+    allFolders: "All Folders",
+    newSaveShortcut: "New Save (.)",
+    pasteTooltip: "Paste Link",
+    inspectTooltip: "Get Media & Qualities",
+    platformTikTok: "TikTok",
+    platformInstagram: "Instagram",
+    platformYouTube: "YouTube",
+    platformFacebook: "Facebook",
+    platformX: "X (Twitter)",
+    platformSoundCloud: "SoundCloud",
+    platformDirect: "Direct File / Link",
+    backendNotConfigured: "Enter your API server URL or start the local server at 127.0.0.1:8787.",
+    backendConnected: "Connected — Engine ready",
+    backendUnreachable: "Cannot reach backend server. Ensure Start CodevSave.bat is running or verify URL.",
+    useAnotherAccount: "Sign in with another account",
     serverOfflineHint: "Cannot reach backend server — start local server or set API URL in Settings.",
     dropHereHint: "Drop link or media file here",
     droppedLocalSaved: "Media file saved to your Library!",
@@ -56,7 +71,7 @@ const CODEVSAVE_I18N = {
     audioTab: "Audio (MP3)",
     imageTab: "Cover / Image",
     typeAll: "All",
-    typeVideo: "Video",
+    typeVideo: "Videos",
     typeAudio: "Audio",
     typeImage: "Images",
     select: "Select",
@@ -100,8 +115,23 @@ const CODEVSAVE_I18N = {
     appName: "CodevSave",
     guestTitle: "وضع الضيف",
     openFullLibrary: "فتح المكتبة كاملة",
-    filterLibrary: "تصفية المكتبة...",
+    filterLibrary: "تصفية...",
     importMedia: "إضافة ملف",
+    allFolders: "كل المجلدات",
+    newSaveShortcut: "رابط جديد (.)",
+    pasteTooltip: "لصق الرابط",
+    inspectTooltip: "جلب الصيغ والجودات",
+    platformTikTok: "تيك توك",
+    platformInstagram: "إنستغرام",
+    platformYouTube: "يوتيوب",
+    platformFacebook: "فيسبوك",
+    platformX: "إكس (تويتر)",
+    platformSoundCloud: "ساوند كلاود",
+    platformDirect: "ملف أو رابط مباشر",
+    backendNotConfigured: "أدخل رابط سيرفر الباك إند أو شغّل السيرفر المحلي على 127.0.0.1:8787.",
+    backendConnected: "متصل — المحرك جاهز للتحميل",
+    backendUnreachable: "تعذر الاتصال بالسيرفر. تأكد من تشغيل Start CodevSave.bat أو صحة الرابط.",
+    useAnotherAccount: "تسجيل الدخول بحساب آخر",
     serverOfflineHint: "تعذر الاتصال بالسيرفر — شغّل السيرفر المحلي أو تأكد من الرابط بالإعدادات.",
     dropHereHint: "أفلت الرابط أو ملف الميديا هنا",
     droppedLocalSaved: "تم حفظ الملف داخل مكتبتك!",
@@ -361,6 +391,9 @@ class CodevSaveApp {
     this.authName = document.getElementById("authName");
     this.authStatus = document.getElementById("authStatus");
     this.userProfileDropdown = document.getElementById("userProfileDropdown");
+    this.dropdownUserInfo = document.getElementById("dropdownUserInfo");
+    this.dropdownUserAvatar = document.getElementById("dropdownUserAvatar");
+    this.dropdownUserChevron = document.getElementById("dropdownUserChevron");
     this.dropdownUserName = document.getElementById("dropdownUserName");
     this.dropdownUserEmail = document.getElementById("dropdownUserEmail");
     this.dropdownSignInBtn = document.getElementById("dropdownSignInBtn");
@@ -368,6 +401,8 @@ class CodevSaveApp {
     this.urlDropOverlay = document.getElementById("urlDropOverlay");
     this.localFileDropInput = document.getElementById("localFileDropInput");
     this.dropdownServerBtn = document.getElementById("dropdownServerBtn");
+    this.dropdownSwitchBtn = document.getElementById("dropdownSwitchBtn");
+    this.savedAccountsSubmenu = document.getElementById("savedAccountsSubmenu");
     this.dropdownAuthDivider = document.getElementById("dropdownAuthDivider");
     this.dropdownSignOutBtn = document.getElementById("dropdownSignOutBtn");
 
@@ -403,6 +438,10 @@ class CodevSaveApp {
     this.currentViewTitle = document.getElementById("currentViewTitle");
     this.currentViewSubtitle = document.getElementById("currentViewSubtitle");
     this.typeFilterPills = document.getElementById("typeFilterPills");
+    this.libraryFolderDropdown = document.getElementById("libraryFolderDropdown");
+    this.libraryFolderBtn = document.getElementById("libraryFolderBtn");
+    this.libraryFolderLabel = document.getElementById("libraryFolderLabel");
+    this.libraryFolderMenu = document.getElementById("libraryFolderMenu");
     this.toggleSelectBtn = document.getElementById("toggleSelectBtn");
     this.libraryInlineSearch = document.getElementById("libraryInlineSearch");
     this.libraryImportFileBtn = document.getElementById("libraryImportFileBtn");
@@ -525,6 +564,11 @@ class CodevSaveApp {
 
     window.addEventListener("popstate", () => this.applyInitialRoute());
     this.initDragDropZone();
+    this.urlComposerWrap?.addEventListener("pointermove", e => {
+      const rect = this.urlComposerWrap.getBoundingClientRect();
+      this.urlComposerWrap.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+      this.urlComposerWrap.style.setProperty("--my", `${e.clientY - rect.top}px`);
+    });
 
     this.railPinnedBtn?.addEventListener("click", e => { e.stopPropagation(); this.openRailPopover("pinned", this.railPinnedBtn); });
     this.railCategoriesBtn?.addEventListener("click", e => { e.stopPropagation(); this.openRailPopover("categories", this.railCategoriesBtn); });
@@ -617,8 +661,16 @@ class CodevSaveApp {
       const btn = e.target.closest("[data-type]");
       if (!btn) return;
       this.typeFilter = btn.dataset.type;
-      this.typeFilterPills.querySelectorAll(".type-pill").forEach(p => p.classList.toggle("active", p === btn));
+      this.typeFilterPills.querySelectorAll(".library-filter").forEach(p => p.classList.toggle("active", p === btn));
       this.renderGrid();
+    });
+
+    this.libraryFolderBtn?.addEventListener("click", e => {
+      e.stopPropagation();
+      if (!this.libraryFolderMenu) return;
+      const nextOpen = this.libraryFolderMenu.hidden;
+      this.libraryFolderMenu.hidden = !nextOpen;
+      this.libraryFolderBtn.setAttribute("aria-expanded", String(nextOpen));
     });
 
     this.toggleSelectBtn?.addEventListener("click", () => {
@@ -718,16 +770,33 @@ class CodevSaveApp {
         return;
       }
       if (this.dropdownSignInBtn) this.dropdownSignInBtn.hidden = Boolean(this.currentUser);
+      this.renderSavedAccountsSubmenu();
       const rect = e.currentTarget.getBoundingClientRect();
       this.userProfileDropdown.style.display = "block";
       this.userProfileDropdown.style.bottom = `${window.innerHeight - rect.top + 8}px`;
-      this.userProfileDropdown.style.insetInlineStart = `${Math.max(10, Math.min(rect.left, window.innerWidth - 236))}px`;
+      this.userProfileDropdown.style.insetInlineStart = `${Math.max(10, Math.min(rect.left, window.innerWidth - 256))}px`;
     };
     this.authBtn?.addEventListener("click", onAvatarClick);
     this.railAuthBtn?.addEventListener("click", onAvatarClick);
+    this.dropdownUserInfo?.addEventListener("click", () => {
+      if (this.currentUser) {
+        this.userProfileDropdown.style.display = "none";
+        this.openSettings();
+      } else {
+        this.userProfileDropdown.style.display = "none";
+        this.openAuthModal();
+      }
+    });
     this.dropdownSignInBtn?.addEventListener("click", () => { this.userProfileDropdown.style.display = "none"; this.openAuthModal(); });
     this.dropdownSettingsBtn?.addEventListener("click", () => { this.userProfileDropdown.style.display = "none"; this.openSettings(); });
     this.dropdownServerBtn?.addEventListener("click", () => { this.userProfileDropdown.style.display = "none"; this.openSettings(true); });
+    this.dropdownSwitchBtn?.addEventListener("click", e => {
+      e.stopPropagation();
+      if (!this.savedAccountsSubmenu) return;
+      const open = this.savedAccountsSubmenu.hidden;
+      this.savedAccountsSubmenu.hidden = !open;
+      this.dropdownSwitchBtn.classList.toggle("is-open", open);
+    });
     this.dropdownSignOutBtn?.addEventListener("click", async () => {
       this.userProfileDropdown.style.display = "none";
       await window.CodevFirebase?.signOut?.().catch(() => {});
@@ -783,6 +852,10 @@ class CodevSaveApp {
       if (!e.target.closest("#urlComposerWrap")) {
         if (this.urlSuggestDropdown) this.urlSuggestDropdown.hidden = true;
       }
+      if (!e.target.closest("#libraryFolderDropdown")) {
+        if (this.libraryFolderMenu) this.libraryFolderMenu.hidden = true;
+        this.libraryFolderBtn?.setAttribute("aria-expanded", "false");
+      }
       if (!e.target.closest("#itemMenu, .card-menu-btn")) this.closeContextMenu();
       document.querySelectorAll(".category-nav-item.menu-open").forEach(el => {
         if (!el.contains(e.target)) {
@@ -806,6 +879,16 @@ class CodevSaveApp {
       if ((e.ctrlKey || e.metaKey) && e.code === "Period") {
         e.preventDefault();
         focusAndPaste();
+        return;
+      }
+      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "." || e.code === "Period")) {
+        e.preventDefault();
+        focusAndPaste();
+        return;
+      }
+      if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "/" || e.code === "Slash")) {
+        e.preventDefault();
+        this.openSearch();
         return;
       }
       if (e.altKey && !e.ctrlKey && e.code === "KeyL") {
@@ -872,9 +955,8 @@ class CodevSaveApp {
       this.renderBackendStatus(this.t("serverOffline"), false);
       if (this.backendTestStatus) {
         this.backendTestStatus.className = "settings-sync-status err";
-        this.backendTestStatus.textContent = this.currentLanguage === "ar"
-          ? "أدخل رابط سيرفر Hugging Face أو شغّل السيرفر المحلي على 127.0.0.1:8787."
-          : "Enter your Hugging Face Space URL or start the local server at 127.0.0.1:8787.";
+        this.backendTestStatus.dataset.statusState = "missing";
+        this.backendTestStatus.textContent = this.t("backendNotConfigured");
       }
       return false;
     }
@@ -889,7 +971,8 @@ class CodevSaveApp {
         this.renderBackendStatus(`${this.t("serverOnline")}`, true);
         if (this.backendTestStatus) {
           this.backendTestStatus.className = "settings-sync-status ok";
-          this.backendTestStatus.textContent = `Connected — yt-dlp ${data.ytdlpVersion || "ready"} • ffmpeg ${data.ffmpegReady ? "OK" : "missing"}`;
+          this.backendTestStatus.dataset.statusState = "ok";
+          this.backendTestStatus.textContent = `${this.t("backendConnected")}${data.ytdlpVersion ? ` (yt-dlp ${data.ytdlpVersion})` : ""}`;
         }
         if (showToastFeedback) this.showToast(this.t("serverOnline"));
         return true;
@@ -899,9 +982,8 @@ class CodevSaveApp {
     this.renderBackendStatus(this.t("serverOffline"), false);
     if (this.backendTestStatus) {
       this.backendTestStatus.className = "settings-sync-status err";
-      this.backendTestStatus.textContent = this.currentLanguage === "ar"
-        ? "تعذر الاتصال بالسيرفر. تأكد من تشغيل Start CodevSave.bat أو صحة الرابط."
-        : "Cannot reach backend server. Ensure Start CodevSave.bat is running or verify URL.";
+      this.backendTestStatus.dataset.statusState = "err";
+      this.backendTestStatus.textContent = this.t("backendUnreachable");
     }
     return false;
   }
@@ -970,7 +1052,7 @@ class CodevSaveApp {
 
     this.inspectBtn.disabled = true;
     const origBtnHtml = this.inspectBtn.innerHTML;
-    this.inspectBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>${this.escapeHtml(this.t("inspecting"))}</span>`;
+    this.inspectBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>`;
 
     try {
       const res = await fetch(`${base}/api/inspect`, {
@@ -1367,7 +1449,9 @@ class CodevSaveApp {
     else if (this.currentFilter === "pinned") list = list.filter(i => i.pinned);
     else if (this.currentFilter !== "all") list = list.filter(i => i.collection === this.currentFilter);
 
-    if (this.typeFilter !== "all") {
+    if (this.typeFilter === "starred") {
+      list = list.filter(i => i.starred);
+    } else if (this.typeFilter !== "all") {
       list = list.filter(i => (i.mediaType || "video") === this.typeFilter);
     }
     if (this.searchQuery) {
@@ -1387,8 +1471,36 @@ class CodevSaveApp {
   renderAll() {
     this.renderCounts();
     this.renderCollectionsNav();
+    this.renderLibraryFolderMenu();
     this.renderRecentNav();
     this.renderGrid();
+  }
+
+  renderLibraryFolderMenu() {
+    if (!this.libraryFolderMenu || !this.libraryFolderLabel) return;
+    const inCollection = this.collections.includes(this.currentFilter);
+    this.libraryFolderLabel.textContent = inCollection ? this.currentFilter : this.t("allFolders");
+    this.libraryFolderMenu.innerHTML = "";
+
+    const addOption = (value, label, count) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isActive = (value === "all" && !inCollection) || (value === this.currentFilter);
+      btn.className = `library-folder-option ${isActive ? "active" : ""}`;
+      btn.innerHTML = `<span>${this.escapeHtml(label)}</span><small>${count}</small>`;
+      btn.addEventListener("click", () => {
+        this.libraryFolderMenu.hidden = true;
+        this.libraryFolderBtn?.setAttribute("aria-expanded", "false");
+        this.setFilter(value);
+      });
+      this.libraryFolderMenu.appendChild(btn);
+    };
+
+    addOption("all", this.t("allFolders"), this.items.length);
+    this.collections.forEach(cat => {
+      const count = this.items.filter(i => i.collection === cat).length;
+      addOption(cat, cat, count);
+    });
   }
 
   renderCounts() {
@@ -1757,8 +1869,22 @@ class CodevSaveApp {
       const val = this.t(el.dataset.i18nPlaceholder);
       if (val) el.placeholder = val;
     });
+    document.querySelectorAll("[data-i18n-tooltip]").forEach(el => {
+      const val = this.t(el.dataset.i18nTooltip);
+      if (val) {
+        el.setAttribute("data-tooltip", val);
+        el.setAttribute("aria-label", val);
+      }
+    });
+    if (this.backendTestStatus?.dataset.statusState) {
+      const st = this.backendTestStatus.dataset.statusState;
+      if (st === "missing") this.backendTestStatus.textContent = this.t("backendNotConfigured");
+      else if (st === "ok") this.backendTestStatus.textContent = `${this.t("backendConnected")}${this.backendHealth.version ? ` (yt-dlp ${this.backendHealth.version})` : ""}`;
+      else if (st === "err") this.backendTestStatus.textContent = this.t("backendUnreachable");
+    }
     this.updateHeroGreeting();
     this.renderCounts();
+    this.renderLibraryFolderMenu();
     if (sync) this.syncCloudSettings();
   }
 
@@ -1810,8 +1936,13 @@ class CodevSaveApp {
         if (this.dropdownUserName) this.dropdownUserName.textContent = this.t("guestTitle");
         if (this.dropdownUserEmail) this.dropdownUserEmail.textContent = this.t("localOnly");
         if (this.dropdownSignInBtn) this.dropdownSignInBtn.hidden = false;
+        if (this.dropdownUserAvatar) this.dropdownUserAvatar.innerHTML = '<i class="fa-solid fa-user"></i>';
+        if (this.dropdownUserChevron) this.dropdownUserChevron.hidden = true;
         if (this.authAvatar) this.authAvatar.innerHTML = '<i class="fa-solid fa-user"></i>';
         if (this.railAuthBtn) this.railAuthBtn.innerHTML = '<i class="fa-solid fa-user"></i>';
+        const saved = this.loadLocalJson("codevsave_saved_accounts", []);
+        if (this.dropdownSwitchBtn) this.dropdownSwitchBtn.hidden = saved.length === 0;
+        if (this.savedAccountsSubmenu) this.savedAccountsSubmenu.hidden = true;
         if (this.dropdownAuthDivider) this.dropdownAuthDivider.hidden = true;
         if (this.dropdownSignOutBtn) this.dropdownSignOutBtn.hidden = true;
         this.updateHeroGreeting();
@@ -1819,10 +1950,15 @@ class CodevSaveApp {
       }
 
       const name = user.displayName || user.email?.split("@")[0] || "User";
+      this.rememberAccount({ uid: user.uid, name, email: user.email || "", photoURL: user.photoURL || "" });
       if (this.authName) this.authName.textContent = name;
       if (this.authStatus) this.authStatus.textContent = this.t("syncedCloud");
       if (this.dropdownUserName) this.dropdownUserName.textContent = name;
       if (this.dropdownUserEmail) this.dropdownUserEmail.textContent = user.email || "";
+      if (this.dropdownSignInBtn) this.dropdownSignInBtn.hidden = true;
+      if (this.dropdownSwitchBtn) this.dropdownSwitchBtn.hidden = false;
+      if (this.dropdownUserChevron) this.dropdownUserChevron.hidden = false;
+      if (this.savedAccountsSubmenu) this.savedAccountsSubmenu.hidden = true;
       if (this.dropdownAuthDivider) this.dropdownAuthDivider.hidden = false;
       if (this.dropdownSignOutBtn) this.dropdownSignOutBtn.hidden = false;
 
@@ -1831,6 +1967,7 @@ class CodevSaveApp {
         : `<span>${this.escapeHtml(name.charAt(0).toUpperCase())}</span>`;
       if (this.authAvatar) this.authAvatar.innerHTML = avatarHtml;
       if (this.railAuthBtn) this.railAuthBtn.innerHTML = avatarHtml;
+      if (this.dropdownUserAvatar) this.dropdownUserAvatar.innerHTML = avatarHtml;
       this.updateHeroGreeting();
 
       try {
@@ -1848,6 +1985,60 @@ class CodevSaveApp {
         });
       } catch {}
     });
+  }
+
+  rememberAccount(acc) {
+    if (!acc?.email) return;
+    const prev = this.loadLocalJson("codevsave_saved_accounts", []);
+    const filtered = prev.filter(x => x.email !== acc.email);
+    filtered.unshift(acc);
+    this.saveLocalJson("codevsave_saved_accounts", filtered.slice(0, 5));
+  }
+
+  renderSavedAccountsSubmenu() {
+    if (!this.savedAccountsSubmenu || !this.dropdownSwitchBtn) return;
+    const accounts = this.loadLocalJson("codevsave_saved_accounts", []).filter(a => a.email && a.email !== this.currentUser?.email);
+    this.dropdownSwitchBtn.hidden = !this.currentUser && accounts.length === 0;
+    this.dropdownSwitchBtn.classList.remove("is-open");
+    this.savedAccountsSubmenu.hidden = true;
+    this.savedAccountsSubmenu.innerHTML = "";
+
+    accounts.forEach(acc => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "saved-account-option";
+      const avatar = acc.photoURL
+        ? `<img src="${this.escapeHtml(acc.photoURL)}" alt="" />`
+        : `${this.escapeHtml((acc.name || acc.email).charAt(0).toUpperCase())}`;
+      btn.innerHTML = `
+        <span class="saved-account-badge">${avatar}</span>
+        <span class="saved-account-meta">
+          <span>${this.escapeHtml(acc.name || acc.email.split("@")[0])}</span>
+          <small>${this.escapeHtml(acc.email)}</small>
+        </span>
+      `;
+      btn.addEventListener("click", () => {
+        this.userProfileDropdown.style.display = "none";
+        this.openAuthModal();
+        if (this.authEmail) {
+          this.authChoicePanel.hidden = true;
+          this.authEmailPanel.hidden = false;
+          this.authEmail.value = acc.email;
+          this.authPassword?.focus();
+        }
+      });
+      this.savedAccountsSubmenu.appendChild(btn);
+    });
+
+    const addOther = document.createElement("button");
+    addOther.type = "button";
+    addOther.className = "saved-account-option";
+    addOther.innerHTML = `<span class="saved-account-badge"><i class="fa-solid fa-plus"></i></span><span>${this.escapeHtml(this.t("useAnotherAccount"))}</span>`;
+    addOther.addEventListener("click", () => {
+      this.userProfileDropdown.style.display = "none";
+      this.openAuthModal();
+    });
+    this.savedAccountsSubmenu.appendChild(addOther);
   }
 
   mergeCloudRecords(cloudRecords) {

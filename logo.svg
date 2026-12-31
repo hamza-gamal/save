@@ -1,33 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="csV3Bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#111116"/>
-      <stop offset="100%" stop-color="#000000"/>
+    <linearGradient id="csBg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f43f5e"/>
+      <stop offset="0.55" stop-color="#e11d48"/>
+      <stop offset="1" stop-color="#9f1239"/>
     </linearGradient>
-    <linearGradient id="csV3Bookmark" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fb7185"/>
-      <stop offset="45%" stop-color="#e11d48"/>
-      <stop offset="100%" stop-color="#9f1239"/>
+    <linearGradient id="csArrow" x1="32" y1="21" x2="32" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fb7185"/>
+      <stop offset="1" stop-color="#be123c"/>
     </linearGradient>
-    <linearGradient id="csV3Inner" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#1b1b24"/>
-      <stop offset="100%" stop-color="#09090d"/>
-    </linearGradient>
-    <filter id="csV3Glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#e11d48" flood-opacity="0.45"/>
-    </filter>
   </defs>
-
-  <!-- Pure Black Rounded App Base -->
-  <rect width="512" height="512" rx="120" fill="url(#csV3Bg)"/>
-  <rect width="504" height="504" x="4" y="4" rx="116" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
-
-  <!-- Bold Edge-to-Edge Bookmark Ribbon Frame -->
-  <g filter="url(#csV3Glow)">
-    <path d="M112 56 H400 C422 56 440 74 440 96 V440 C440 454 424 462 412 454 L256 352 L100 454 C88 462 72 454 72 440 V96 C72 74 90 56 112 56 Z" fill="url(#csV3Bookmark)"/>
-    <!-- Crisp Dark Inner Vault Cutout -->
-    <path d="M132 92 H380 C394 92 404 102 404 116 V392 L256 296 L108 392 V116 C108 102 118 92 132 92 Z" fill="url(#csV3Inner)"/>
-    <!-- Crisp Bold White Media-Save Arrow Inside Bookmark -->
-    <path d="M236 140 C236 129 245 120 256 120 C267 120 276 129 276 140 V218 L314 182 C322 174 335 174 343 182 C351 190 351 203 343 211 L270 280 C262 287 250 287 242 280 L169 211 C161 203 161 190 169 182 C177 174 190 174 198 182 L236 218 Z" fill="#ffffff"/>
-  </g>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#csBg)"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+  <!-- Bold Snaptube-inspired rounded media frame on CODEV crimson emblem -->
+  <rect x="11" y="15" width="42" height="34" rx="10.5" fill="#ffffff"/>
+  <!-- Segmented bold downward capture arrow -->
+  <rect x="27" y="20.5" width="10" height="3.6" rx="1.2" fill="url(#csArrow)"/>
+  <rect x="27" y="25.6" width="10" height="3.6" rx="1.2" fill="url(#csArrow)"/>
+  <path d="M27 30.7h10v3.2h4.2c1.1 0 1.65 1.32.88 2.1l-9.2 9.15a1.25 1.25 0 0 1-1.76 0l-9.2-9.15c-.77-.78-.22-2.1.88-2.1H27v-3.2Z" fill="url(#csArrow)"/>
 </svg>

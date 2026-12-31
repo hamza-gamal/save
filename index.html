@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -85,13 +85,12 @@
       </div>
 
       <div class="sidebar-action">
-        <button class="btn new-link-action" id="newLinkBtn" title="Paste New Link (Ctrl + .)">
-          <svg class="codev-ui-svg save-capture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2.5v11.5"/>
-            <path d="m16 10-4 4-4-4"/>
-            <path d="M4 9.5V6.5A2.5 2.5 0 0 1 6.5 4H9"/>
-            <path d="M20 9.5V6.5A2.5 2.5 0 0 0 17.5 4H15"/>
-            <path d="M4 14.5v3A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-3"/>
+        <button class="btn new-link-action" id="newLinkBtn" data-i18n-tooltip="newSaveShortcut" data-tooltip="New Save (.)">
+          <svg class="codev-ui-svg save-capture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="5"/>
+            <line x1="9.5" y1="8.5" x2="14.5" y2="8.5"/>
+            <path d="M12 11v5"/>
+            <path d="m9.2 13.8 2.8 2.8 2.8-2.8"/>
           </svg>
           <span data-i18n="newSave">New Save</span>
         </button>
@@ -163,9 +162,13 @@
           </button>
 
           <div class="user-profile-dropdown" id="userProfileDropdown" style="display: none;">
-            <div class="dropdown-user-info" id="dropdownUserInfo">
-              <strong id="dropdownUserName" data-i18n="guestTitle">Guest Session</strong>
-              <small id="dropdownUserEmail" data-i18n="localOnly">Saved locally</small>
+            <div class="dropdown-user-row" id="dropdownUserInfo">
+              <div class="dropdown-user-avatar" id="dropdownUserAvatar"><i class="fa-solid fa-user" aria-hidden="true"></i></div>
+              <div class="dropdown-user-info">
+                <strong id="dropdownUserName" data-i18n="guestTitle">Guest Session</strong>
+                <small id="dropdownUserEmail" data-i18n="localOnly">Saved locally</small>
+              </div>
+              <i class="fa-solid fa-chevron-right dropdown-chevron" id="dropdownUserChevron" aria-hidden="true" hidden></i>
             </div>
             <div class="dropdown-divider"></div>
             <button type="button" class="dropdown-item" id="dropdownSignInBtn">
@@ -180,10 +183,12 @@
               <i class="fa-solid fa-server" aria-hidden="true"></i>
               <span data-i18n="serverSettings">Server &amp; API</span>
             </button>
-            <button type="button" class="dropdown-item" id="dropdownSwitchBtn" hidden>
+            <button type="button" class="dropdown-item has-chevron" id="dropdownSwitchBtn" hidden>
               <i class="fa-solid fa-repeat" aria-hidden="true"></i>
               <span data-i18n="switchAccount">Switch Account</span>
+              <i class="fa-solid fa-chevron-right dropdown-chevron" aria-hidden="true"></i>
             </button>
+            <div class="saved-accounts-submenu" id="savedAccountsSubmenu" hidden></div>
             <div class="dropdown-divider" id="dropdownAuthDivider" hidden></div>
             <button type="button" class="dropdown-item text-danger" id="dropdownSignOutBtn" hidden>
               <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
@@ -202,13 +207,12 @@
           <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
         </span>
       </button>
-      <button type="button" class="rail-action" id="railNewLinkBtn" title="New Save (Ctrl + .)" aria-label="New Save">
-        <svg class="codev-ui-svg save-capture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 2.5v11.5"/>
-          <path d="m16 10-4 4-4-4"/>
-          <path d="M4 9.5V6.5A2.5 2.5 0 0 1 6.5 4H9"/>
-          <path d="M20 9.5V6.5A2.5 2.5 0 0 0 17.5 4H15"/>
-          <path d="M4 14.5v3A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-3"/>
+      <button type="button" class="rail-action" id="railNewLinkBtn" data-i18n-tooltip="newSaveShortcut" data-tooltip="New Save (.)" aria-label="New Save">
+        <svg class="codev-ui-svg save-capture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="5"/>
+          <line x1="9.5" y1="8.5" x2="14.5" y2="8.5"/>
+          <path d="M12 11v5"/>
+          <path d="m9.2 13.8 2.8 2.8 2.8-2.8"/>
         </svg>
       </button>
       <button type="button" class="rail-action" id="railLibraryBtn" title="Library" aria-label="Library">
@@ -282,15 +286,15 @@
                 </button>
               </div>
               <div class="url-composer-actions">
-                <button type="button" class="btn-paste" id="pasteBtn" title="Paste from clipboard">
-                  <i class="fa-regular fa-paste" aria-hidden="true"></i>
-                  <span data-i18n="paste">Paste</span>
+                <button type="button" class="btn-paste btn-icon-only" id="pasteBtn" data-i18n-tooltip="pasteTooltip" data-tooltip="Paste" aria-label="Paste">
+                  <i class="fa-regular fa-clipboard" aria-hidden="true"></i>
                 </button>
-                <button type="submit" class="btn-inspect" id="inspectBtn">
-                  <svg class="codev-ui-svg" style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 2.5v11.5"/><path d="m16 10-4 4-4-4"/><path d="M4 14.5v3A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-3"/>
+                <button type="submit" class="btn-inspect btn-icon-only" id="inspectBtn" data-i18n-tooltip="inspectTooltip" data-tooltip="Get Media" aria-label="Get Media">
+                  <svg class="codev-ui-svg" style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="8.7" y="4" width="6.6" height="2.6" rx="1" fill="currentColor"/>
+                    <rect x="8.7" y="7.8" width="6.6" height="2.6" rx="1" fill="currentColor"/>
+                    <path d="M8.7 11.6h6.6v2.2h3.1c.9 0 1.3 1.1.68 1.72l-6.5 6.45a.9.9 0 0 1-1.26 0l-6.5-6.45c-.62-.62-.22-1.72.68-1.72h3.2v-2.2Z" fill="currentColor"/>
                   </svg>
-                  <span data-i18n="getMedia">Get Media</span>
                 </button>
               </div>
               <div class="url-drop-overlay" id="urlDropOverlay" hidden>
@@ -302,15 +306,15 @@
             <input type="file" id="localFileDropInput" accept="video/*,audio/*,image/*" hidden multiple />
           </div>
 
-          <!-- Supported Platforms Strip -->
-          <div class="platform-strip" aria-hidden="true">
-            <span class="platform-chip"><i class="fa-brands fa-tiktok"></i> TikTok</span>
-            <span class="platform-chip"><i class="fa-brands fa-instagram"></i> Instagram</span>
-            <span class="platform-chip"><i class="fa-brands fa-youtube"></i> YouTube</span>
-            <span class="platform-chip"><i class="fa-brands fa-facebook"></i> Facebook</span>
-            <span class="platform-chip"><i class="fa-brands fa-x-twitter"></i> X</span>
-            <span class="platform-chip"><i class="fa-brands fa-soundcloud"></i> SoundCloud</span>
-            <span class="platform-chip"><i class="fa-solid fa-file-arrow-down"></i> Direct</span>
+          <!-- Supported Platforms Strip (Icon-Only + Custom Localized Tooltip) -->
+          <div class="platform-strip">
+            <span class="platform-chip platform-icon-only" tabindex="0" data-i18n-tooltip="platformTikTok" data-tooltip="TikTok" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></span>
+            <span class="platform-chip platform-icon-only" tabindex="0" data-i18n-tooltip="platformInstagram" data-tooltip="Instagram" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></span>
+            <span class="platform-chip platform-icon-only" tabindex="0" data-i18n-tooltip="platformYouTube" data-tooltip="YouTube" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></span>
+            <span class="platform-chip platform-icon-only" tabindex="0" data-i18n-tooltip="platformFacebook" data-tooltip="Facebook" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></span>
+            <span class="platform-chip platform-icon-only" tabindex="0" data-i18n-tooltip="platformX" data-tooltip="X" aria-label="X"><i class="fa-brands fa-x-twitter"></i></span>
+            <span class="platform-chip platform-icon-only" tabindex="0" data-i18n-tooltip="platformSoundCloud" data-tooltip="SoundCloud" aria-label="SoundCloud"><i class="fa-brands fa-soundcloud"></i></span>
+            <span class="platform-chip platform-icon-only" tabindex="0" data-i18n-tooltip="platformDirect" data-tooltip="Direct Link" aria-label="Direct Link"><i class="fa-solid fa-file-arrow-down"></i></span>
           </div>
 
           <!-- Extracted Media Quality Sheet -->
@@ -366,32 +370,41 @@
           </div>
         </section>
 
-        <!-- Dedicated Library & History Full View (/library) -->
+        <!-- Dedicated Library & History Full View (/library) Matching Codev Note -->
         <section class="library-section" id="librarySection">
-          <div class="view-header">
+          <div class="view-header library-view-header">
             <div>
-              <h2 class="view-title" id="currentViewTitle" data-i18n="allSaves">All Saves</h2>
+              <h2 class="view-title" id="currentViewTitle" data-i18n="library">Library</h2>
               <p class="view-subtitle" id="currentViewSubtitle" data-i18n="allSavesSubtitle">Your saved media links and download history</p>
             </div>
-            <div class="view-header-actions">
-              <div class="library-inline-search">
-                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                <input type="search" id="libraryInlineSearch" placeholder="Filter library..." data-i18n-placeholder="filterLibrary" autocomplete="off" />
+            <div class="library-toolbar-controls">
+              <div class="library-filters" id="typeFilterPills">
+                <button type="button" class="library-filter active" data-type="all" data-i18n="typeAll">All</button>
+                <button type="button" class="library-filter" data-type="starred" data-i18n="starred">Starred</button>
+                <button type="button" class="library-filter" data-type="image" data-i18n="typeImage">Images</button>
+                <button type="button" class="library-filter" data-type="video" data-i18n="typeVideo">Videos</button>
+                <button type="button" class="library-filter" data-type="audio" data-i18n="typeAudio">Audio</button>
               </div>
-              <button type="button" class="btn btn-secondary btn-sm" id="libraryImportFileBtn" data-i18n-title="importFile" title="Import local media">
-                <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                <span data-i18n="importMedia">Add File</span>
-              </button>
-              <div class="type-filter-pills" id="typeFilterPills">
-                <button type="button" class="type-pill active" data-type="all" data-i18n="typeAll">All</button>
-                <button type="button" class="type-pill" data-type="video" data-i18n="typeVideo">Video</button>
-                <button type="button" class="type-pill" data-type="audio" data-i18n="typeAudio">Audio</button>
-                <button type="button" class="type-pill" data-type="image" data-i18n="typeImage">Images</button>
+              <div class="library-folder-dropdown" id="libraryFolderDropdown">
+                <button type="button" class="library-folder-trigger" id="libraryFolderBtn" aria-expanded="false">
+                  <svg class="codev-ui-svg" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                  <span id="libraryFolderLabel" data-i18n="allFolders">All Folders</span>
+                  <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <div class="library-folder-menu" id="libraryFolderMenu" hidden></div>
               </div>
-              <button type="button" class="btn-select-mode" id="toggleSelectBtn" data-i18n-title="selectItems" title="Select" hidden>
-                <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
-                <span data-i18n="select">Select</span>
-              </button>
+              <div class="library-quick-actions">
+                <div class="library-inline-search">
+                  <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                  <input type="search" id="libraryInlineSearch" placeholder="Filter..." data-i18n-placeholder="filterLibrary" autocomplete="off" />
+                </div>
+                <button type="button" class="icon-btn library-tool-icon" id="libraryImportFileBtn" data-i18n-tooltip="importMedia" data-tooltip="Add File" aria-label="Add File">
+                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="icon-btn library-tool-icon btn-select-mode" id="toggleSelectBtn" data-i18n-tooltip="select" data-tooltip="Select" aria-label="Select" hidden>
+                  <i class="fa-regular fa-circle-check" aria-hidden="true"></i>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -508,7 +521,7 @@
           <div class="settings-backend-box">
             <label for="settingApiBase" data-i18n="backendUrlLabel">API Server URL (Leave blank for automatic local/default)</label>
             <div class="settings-backend-row">
-              <input type="url" id="settingApiBase" placeholder="http://127.0.0.1:8787 or https://your-space.hf.space" spellcheck="false" />
+              <input type="url" id="settingApiBase" placeholder="http://127.0.0.1:8787 or https://your-api-url.com" spellcheck="false" />
               <button type="button" class="btn btn-primary btn-sm" id="testBackendBtn" data-i18n="testConnection">Test</button>
             </div>
             <small class="settings-sync-status" id="backendTestStatus"></small>
@@ -518,8 +531,12 @@
         <section class="settings-group">
           <h3 data-i18n="settingsShortcuts">Keyboard Shortcuts</h3>
           <div class="settings-row">
-            <div><strong data-i18n="newSave">New Save / Paste Link</strong></div>
-            <kbd class="kbd-badge">Ctrl + .</kbd>
+            <div><strong data-i18n="newSave">New Save</strong></div>
+            <kbd class="kbd-badge">.</kbd>
+          </div>
+          <div class="settings-row">
+            <div><strong data-i18n="searchSaves">Search saved links</strong></div>
+            <kbd class="kbd-badge">/</kbd>
           </div>
           <div class="settings-row">
             <div><strong data-i18n="settings">Open Settings</strong></div>
@@ -617,6 +634,6 @@
   <!-- Floating Toast + Undo Bar -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
