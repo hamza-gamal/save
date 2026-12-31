@@ -11,6 +11,7 @@ from typing import Any, Optional
 
 import httpx
 import yt_dlp
+from yt_dlp.networking.common import Request as YdlRequest
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response, StreamingResponse
@@ -330,7 +331,7 @@ def health():
     }
 
 
-def cache_preview_entry(page_url: str, info: dict[str, Any]) -> None:
+def cache_preview_entry(page_url: str, info: dict[str, Any], ydl: Any = None) -> None:
     fmts = info.get("formats") or []
     best_cand = None
     best_score = -1
@@ -358,10 +359,10 @@ def cache_preview_entry(page_url: str, info: dict[str, Any]) -> None:
 
     stream_url = (best_cand or {}).get("url") or info.get("url")
     if stream_url:
-        if len(PREVIEW_STREAM_CACHE) >= 80:
+        if len(PREVIEW_STREAM_CACHE) >= 40:
             PREVIEW_STREAM_CACHE.clear()
         hdrs = dict((best_cand or {}).get("http_headers") or info.get("http_headers") or {})
-        PREVIEW_STREAM_CACHE[page_url] = (stream_url, hdrs)
+        PREVIEW_STREAM_CACHE[page_url] = (stream_url, hdrs, ydl)
 
 
 @app.post("/api/inspect")
@@ -372,13 +373,13 @@ async def inspect_url(payload: InspectRequest):
 
     opts = build_ydl_base_opts()
     try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=False)
+        ydl = yt_dlp.YoutubeDL(opts)
+        info = ydl.extract_info(url, download=False)
         if not info:
             raise ValueError("Empty media metadata")
         if "entries" in info and info["entries"]:
             info = next((e for e in info["entries"] if e), None) or info
-        cache_preview_entry(url, info)
+        cache_preview_entry(url, info, ydl)
         thumb = info.get("thumbnail")
         return {
             "url": url,
@@ -400,65 +401,82 @@ async def inspect_url(payload: InspectRequest):
         raise HTTPException(status_code=422, detail=map_friendly_error(str(exc), platform))
 
 
-@app.get("/api/preview_stream")
-async def proxy_preview_stream(request: Request, url: str = Query(...)):
-    """Proxy progressive preview stream with HTTP Range forwarding for smooth card hover playback."""
-    clean_url = validate_public_url(url)
+def _resolve_preview_session(clean_url: str):
     entry = PREVIEW_STREAM_CACHE.get(clean_url)
-    if not entry:
-        opts = build_ydl_base_opts()
-        try:
-            with yt_dlp.YoutubeDL(opts) as ydl:
-                info = ydl.extract_info(clean_url, download=False)
-            if info:
-                if "entries" in info and info["entries"]:
-                    info = next((e for e in info["entries"] if e), None) or info
-                cache_preview_entry(clean_url, info)
-                entry = PREVIEW_STREAM_CACHE.get(clean_url)
-        except Exception:
-            entry = None
+    if entry and len(entry) == 3 and entry[2] is not None:
+        return entry
+    opts = build_ydl_base_opts()
+    try:
+        ydl = yt_dlp.YoutubeDL(opts)
+        info = ydl.extract_info(clean_url, download=False)
+        if info:
+            if "entries" in info and info["entries"]:
+                info = next((e for e in info["entries"] if e), None) or info
+            cache_preview_entry(clean_url, info, ydl)
+            return PREVIEW_STREAM_CACHE.get(clean_url)
+    except Exception:
+        return None
+    return None
+
+
+@app.get("/api/preview_stream")
+def proxy_preview_stream(request: Request, url: str = Query(...)):
+    """Proxy progressive preview stream via yt-dlp's own cookie/TLS session for smooth hover playback across YouTube & TikTok."""
+    clean_url = validate_public_url(url)
+    entry = _resolve_preview_session(clean_url)
     if not entry:
         raise HTTPException(status_code=404, detail="Preview stream unavailable")
 
-    stream_url, hdrs = entry
-    req_headers = {
-        "User-Agent": hdrs.get("User-Agent") or "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-    }
-    if hdrs.get("Referer"):
-        req_headers["Referer"] = hdrs["Referer"]
+    stream_url, hdrs, ydl = entry
+    req_headers = dict(hdrs or {})
     range_hdr = request.headers.get("range")
     if range_hdr:
         req_headers["Range"] = range_hdr
 
-    client = httpx.AsyncClient(follow_redirects=True, timeout=20.0)
-    req = client.build_request("GET", stream_url, headers=req_headers)
-    upstream = await client.send(req, stream=True)
-    if upstream.status_code >= 400:
-        await upstream.aclose()
-        await client.aclose()
-        raise HTTPException(status_code=404, detail="Preview stream blocked")
+    try:
+        upstream = ydl.urlopen(YdlRequest(stream_url, headers=req_headers))
+    except Exception:
+        PREVIEW_STREAM_CACHE.pop(clean_url, None)
+        entry = _resolve_preview_session(clean_url)
+        if not entry:
+            raise HTTPException(status_code=404, detail="Preview stream expired")
+        stream_url, hdrs, ydl = entry
+        req_headers = dict(hdrs or {})
+        if range_hdr:
+            req_headers["Range"] = range_hdr
+        try:
+            upstream = ydl.urlopen(YdlRequest(stream_url, headers=req_headers))
+        except Exception:
+            raise HTTPException(status_code=404, detail="Preview stream blocked")
 
+    status_code = getattr(upstream, "status", 200) or 200
     resp_headers = {
         "Accept-Ranges": "bytes",
         "Cache-Control": "public, max-age=1800",
     }
-    for h in ("content-range", "content-length"):
-        val = upstream.headers.get(h)
+    raw_headers = getattr(upstream, "headers", None) or {}
+    for h in ("Content-Range", "Content-Length"):
+        val = raw_headers.get(h) or raw_headers.get(h.lower())
         if val:
-            resp_headers[h.title()] = val
-    media_type = (upstream.headers.get("content-type") or "video/mp4").split(";")[0]
+            resp_headers[h] = str(val)
+    media_type = str(raw_headers.get("Content-Type") or raw_headers.get("content-type") or "video/mp4").split(";")[0]
 
-    async def body_iter():
+    def body_iter():
         try:
-            async for chunk in upstream.aiter_bytes(65536):
+            while True:
+                chunk = upstream.read(65536)
+                if not chunk:
+                    break
                 yield chunk
         finally:
-            await upstream.aclose()
-            await client.aclose()
+            try:
+                upstream.close()
+            except Exception:
+                pass
 
     return StreamingResponse(
         body_iter(),
-        status_code=upstream.status_code,
+        status_code=status_code,
         media_type=media_type,
         headers=resp_headers,
     )
