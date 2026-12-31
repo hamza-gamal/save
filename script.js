@@ -1783,12 +1783,15 @@ class CodevSaveApp {
     if (this.countStarred) this.countStarred.textContent = String(this.items.filter(i => i.starred).length);
     if (this.countPinned) this.countPinned.textContent = String(this.items.filter(i => i.pinned).length);
 
-    this.navAllBtn?.classList.toggle("active", this.currentFilter === "all");
-    this.navStarredBtn?.classList.toggle("active", this.currentFilter === "starred");
-    this.navPinnedBtn?.classList.toggle("active", this.currentFilter === "pinned");
-    this.railAllBtn?.classList.toggle("active", this.currentFilter === "all");
-    this.railPinnedBtn?.classList.toggle("active", this.currentFilter === "pinned");
-    this.railCategoriesBtn?.classList.toggle("active", this.collections.includes(this.currentFilter));
+    const inLib = this.viewMode === "library";
+    this.newLinkBtn?.classList.toggle("active", !inLib);
+    this.railNewLinkBtn?.classList.toggle("active", !inLib);
+    this.navAllBtn?.classList.toggle("active", inLib && this.currentFilter === "all");
+    this.navStarredBtn?.classList.toggle("active", inLib && this.currentFilter === "starred");
+    this.navPinnedBtn?.classList.toggle("active", inLib && this.currentFilter === "pinned");
+    this.railAllBtn?.classList.toggle("active", inLib && this.currentFilter === "all");
+    this.railPinnedBtn?.classList.toggle("active", inLib && this.currentFilter === "pinned");
+    this.railCategoriesBtn?.classList.toggle("active", inLib && this.collections.includes(this.currentFilter));
 
     if (this.currentFilter === "starred") {
       this.currentViewTitle.textContent = this.t("starred");
@@ -1808,10 +1811,11 @@ class CodevSaveApp {
   renderCollectionsNav() {
     if (!this.categoriesNav) return;
     this.categoriesNav.innerHTML = "";
+    const inLib = this.viewMode === "library";
     this.collections.forEach(cat => {
       const count = this.items.filter(i => i.collection === cat).length;
       const row = document.createElement("div");
-      row.className = `nav-item category-nav-item ${this.currentFilter === cat ? "active" : ""}`;
+      row.className = `nav-item category-nav-item ${inLib && this.currentFilter === cat ? "active" : ""}`;
       row.innerHTML = `
         <div class="category-nav-left" title="${this.escapeHtml(cat)}">
           <svg class="codev-ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
@@ -1905,7 +1909,6 @@ class CodevSaveApp {
       card.innerHTML = `
         <div class="save-card-thumb">
           ${thumbSrc ? `<img src="${this.escapeHtml(thumbSrc)}" alt="${this.escapeHtml(item.title)}" loading="lazy" />` : `<div class="save-card-thumb-fallback"><img src="${logoAsset}" alt="CodevSave" /></div>`}
-          <span class="save-card-brand-mark"><img src="${logoAsset}" alt="" /></span>
           <span class="save-card-platform" title="${this.escapeHtml(item.platform || "Web")}">${this.platformIconHtml(item.platform)}</span>
           ${dur ? `<span class="save-card-duration">${dur}</span>` : ""}
           <div class="save-card-preview-bar"><div class="save-card-preview-bar-fill"></div></div>
