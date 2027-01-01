@@ -725,6 +725,9 @@ class CodevSaveApp {
       this.resultCard.hidden = true;
       this.activeInspection = null;
     });
+    document.getElementById("resultWatchBtn")?.addEventListener("click", () => {
+      if (this.activeInspection) this.openMediaPlayer(this.activeInspection);
+    });
     this.resultStarBtn?.addEventListener("click", () => {
       if (!this.activeInspection) return;
       const item = this.ensureSavedRecord(this.activeInspection);
@@ -2028,7 +2031,7 @@ class CodevSaveApp {
           ${thumbSrc ? `<img src="${this.escapeHtml(thumbSrc)}" alt="${this.escapeHtml(item.title)}" loading="lazy" />` : `<div class="save-card-thumb-fallback"><img src="${logoAsset}" alt="CodevSave" /></div>`}
           <span class="save-card-platform" title="${this.escapeHtml(item.platform || "Web")}">${this.platformIconHtml(item.platform)}</span>
           ${dur ? `<span class="save-card-duration">${dur}</span>` : ""}
-          ${(item.mediaType || "video") === "video" ? `<span class="save-card-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>` : ""}
+          ${(item.mediaType || "video") === "video" ? `<button type="button" class="save-card-play" data-card-play="${this.escapeHtml(item.id)}" title="Play"><i class="fa-solid fa-play"></i></button>` : ""}
           <div class="save-card-preview-bar"><div class="save-card-preview-bar-fill"></div></div>
         </div>
         <div class="save-card-body">
@@ -2126,6 +2129,13 @@ class CodevSaveApp {
             URL.revokeObjectURL(previewBlobUrl);
             previewBlobUrl = null;
           }
+        });
+      }
+      const playBtn = card.querySelector("[data-card-play]");
+      if (playBtn) {
+        playBtn.addEventListener("click", e => {
+          e.stopPropagation();
+          this.openMediaPlayer(item);
         });
       }
       card.querySelector(".star-btn").addEventListener("click", e => { e.stopPropagation(); this.toggleStar(item.id); });
@@ -2804,3 +2814,130 @@ class CodevSaveApp {
 window.addEventListener("DOMContentLoaded", () => {
   window.saveApp = new CodevSaveApp();
 });
+
+// Custom YouTube-Style Media Player Controller attached to CodevSaveApp.prototype
+CodevSaveApp.prototype.initCustomPlayer = function () {
+  if (this._spReady) return;
+  this._spReady = true;
+  const modal = document.getElementById("savePlayerModal");
+  const shell = document.getElementById("savePlayerShell");
+  const stage = document.getElementById("savePlayerStage");
+  const video = document.getElementById("savePlayerVideo");
+  const titleEl = document.getElementById("savePlayerTitle");
+  const closeBtn = document.getElementById("savePlayerCloseBtn");
+  const backdrop = document.getElementById("savePlayerBackdrop");
+  const playBtn = document.getElementById("spPlayBtn");
+  const playIcon = document.getElementById("spPlayIcon");
+  const backBtn = document.getElementById("spBackBtn");
+  const fwdBtn = document.getElementById("spFwdBtn");
+  const muteBtn = document.getElementById("spMuteBtn");
+  const muteIcon = document.getElementById("spMuteIcon");
+  const volSlider = document.getElementById("spVolSlider");
+  const progress = document.getElementById("spProgress");
+  const timeLabel = document.getElementById("spTimeLabel");
+  const settingsBtn = document.getElementById("spSettingsBtn");
+  const settingsMenu = document.getElementById("spSettingsMenu");
+  const speedRow = document.getElementById("spSpeedRow");
+  const loopBtn = document.getElementById("spLoopBtn");
+  const loopState = document.getElementById("spLoopState");
+  const pipBtn = document.getElementById("spPipBtn");
+  const dlBtn = document.getElementById("spDownloadBtn");
+  const fsBtn = document.getElementById("spFsBtn");
+  if (!modal || !video) return;
+
+  const fmt = s => {
+    if (!Number.isFinite(s)) return "0:00";
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60).toString().padStart(2, "0");
+    return `${m}:${sec}`;
+  };
+  const syncIcons = () => {
+    const paused = video.paused;
+    stage.classList.toggle("is-paused", paused);
+    if (playIcon) playIcon.className = paused ? "fa-solid fa-play" : "fa-solid fa-pause";
+    if (muteIcon) muteIcon.className = (video.muted || video.volume === 0) ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+  };
+  const togglePlay = () => (video.paused ? video.play().catch(() => {}) : video.pause());
+
+  playBtn?.addEventListener("click", togglePlay);
+  video.addEventListener("click", togglePlay);
+  video.addEventListener("play", syncIcons);
+  video.addEventListener("pause", syncIcons);
+  video.addEventListener("timeupdate", () => {
+    if (video.duration > 0) progress.value = ((video.currentTime / video.duration) * 100).toFixed(2);
+    timeLabel.textContent = `${fmt(video.currentTime)} / ${fmt(video.duration)}`;
+  });
+  progress?.addEventListener("input", () => {
+    if (video.duration > 0) video.currentTime = (Number(progress.value) / 100) * video.duration;
+  });
+  backBtn?.addEventListener("click", () => { video.currentTime = Math.max(0, video.currentTime - 10); });
+  fwdBtn?.addEventListener("click", () => { video.currentTime = Math.min(video.duration || 999999, video.currentTime + 10); });
+  muteBtn?.addEventListener("click", () => { video.muted = !video.muted; syncIcons(); });
+  volSlider?.addEventListener("input", () => { video.volume = Number(volSlider.value); video.muted = video.volume === 0; syncIcons(); });
+  settingsBtn?.addEventListener("click", e => {
+    e.stopPropagation();
+    settingsMenu.hidden = !settingsMenu.hidden;
+    settingsBtn.setAttribute("aria-expanded", String(!settingsMenu.hidden));
+  });
+  speedRow?.addEventListener("click", e => {
+    const b = e.target.closest("[data-speed]");
+    if (!b) return;
+    video.playbackRate = Number(b.dataset.speed) || 1;
+    speedRow.querySelectorAll("[data-speed]").forEach(x => x.classList.toggle("active", x === b));
+  });
+  loopBtn?.addEventListener("click", () => {
+    video.loop = !video.loop;
+    if (loopState) loopState.textContent = video.loop ? "On" : "Off";
+  });
+  pipBtn?.addEventListener("click", () => {
+    if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+    else video.requestPictureInPicture?.().catch(() => {});
+  });
+  fsBtn?.addEventListener("click", () => {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    else shell?.requestFullscreen?.().catch(() => {});
+  });
+  dlBtn?.addEventListener("click", () => {
+    if (!this._spMedia) return;
+    const opt = this._spMedia.formats?.video?.[0] || this._spMedia.formats?.audio?.[0];
+    if (opt) this.triggerDownload(this._spMedia, opt);
+  });
+
+  const closePlayer = () => {
+    video.pause();
+    video.removeAttribute("src");
+    modal.hidden = true;
+    settingsMenu.hidden = true;
+  };
+  closeBtn?.addEventListener("click", closePlayer);
+  backdrop?.addEventListener("click", closePlayer);
+  document.addEventListener("keydown", e => {
+    if (modal.hidden) return;
+    if (e.key === "Escape") closePlayer();
+    else if (e.key === " " || e.key.toLowerCase() === "k") { e.preventDefault(); togglePlay(); }
+    else if (e.key.toLowerCase() === "j" || e.key === "ArrowLeft") { video.currentTime = Math.max(0, video.currentTime - 10); }
+    else if (e.key.toLowerCase() === "l" || e.key === "ArrowRight") { video.currentTime = Math.min(video.duration || 999999, video.currentTime + 10); }
+    else if (e.key.toLowerCase() === "m") { video.muted = !video.muted; syncIcons(); }
+    else if (e.key.toLowerCase() === "f") { fsBtn?.click(); }
+  });
+};
+
+CodevSaveApp.prototype.openMediaPlayer = function (media) {
+  this.initCustomPlayer();
+  const modal = document.getElementById("savePlayerModal");
+  const video = document.getElementById("savePlayerVideo");
+  const titleEl = document.getElementById("savePlayerTitle");
+  if (!modal || !video) return;
+  this._spMedia = media;
+  if (titleEl) titleEl.textContent = media.title || media.url || "Media Player";
+  const directVid = media.formats?.video?.find(v => v.directUrl)?.directUrl || (/^blob:|\.(mp4|webm|mov)(\?|$)/i.test(media.url || "") ? media.url : "");
+  const base = this.getApiBase();
+  const srcUrl = directVid || (base ? `${base}/api/preview_stream?url=${encodeURIComponent(media.url)}` : "");
+  if (!srcUrl) {
+    this.showToast(this.t("serverOffline"));
+    return;
+  }
+  video.src = srcUrl;
+  modal.hidden = false;
+  video.play().catch(() => {});
+};

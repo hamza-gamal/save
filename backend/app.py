@@ -283,10 +283,16 @@ def build_format_options(info: dict[str, Any], ffmpeg_available: bool, url: str)
 
 async def inspect_direct_media(url: str, platform: str) -> Optional[dict[str, Any]]:
     try:
-        async with httpx.AsyncClient(follow_redirects=True, timeout=12.0) as client:
+        headers = {
+            "User-Agent": (
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            )
+        }
+        async with httpx.AsyncClient(follow_redirects=True, timeout=12.0, headers=headers) as client:
             resp = await client.head(url)
             if resp.status_code >= 400:
-                resp = await client.get(url, headers={"Range": "bytes=0-1024"})
+                resp = await client.get(url, headers={"Range": "bytes=0-65535"})
             ct = (resp.headers.get("content-type") or "").split(";")[0].strip().lower()
             cl = resp.headers.get("content-length")
             size_bytes = int(cl) if cl and cl.isdigit() else None
@@ -318,6 +324,100 @@ async def inspect_direct_media(url: str, platform: str) -> Optional[dict[str, An
                     "formats": formats,
                     "isDirect": True,
                 }
+
+            # Fallback for non-social general web pages (HTML with <video>, <audio>, og:video, og:image, etc.)
+            if "text/html" in ct or "application/xhtml" in ct or ct == "":
+                page_resp = await client.get(url)
+                html = page_resp.text[:350000] if page_resp.text else ""
+                base_url = str(page_resp.url)
+                title_m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+                og_title_m = re.search(r'<meta[^>]+(?:property|name)=["\'](?:og:title|twitter:title)["\'][^>]+content=["\']([^"\']+)["\']', html, re.I)
+                page_title = (og_title_m.group(1) if og_title_m else (title_m.group(1) if title_m else "")) or (urllib.parse.urlparse(base_url).hostname or "Web Media")
+                page_title = re.sub(r"\s+", " ", page_title).strip()[:120]
+
+                vid_urls: list[str] = []
+                aud_urls: list[str] = []
+                img_urls: list[str] = []
+
+                for pat in (
+                    r'<meta[^>]+(?:property|name)=["\'](?:og:video(?::url|:secure_url)?|twitter:player:stream)["\'][^>]+content=["\']([^"\']+)["\']',
+                    r'<video[^>]+src=["\']([^"\']+)["\']',
+                    r'<source[^>]+src=["\']([^"\']+\.(?:mp4|webm|mov|m4v)(?:\?[^"\']*)?)["\']',
+                ):
+                    for m in re.findall(pat, html, re.I):
+                        vid_urls.append(urllib.parse.urljoin(base_url, m.strip()))
+
+                for pat in (
+                    r'<meta[^>]+property=["\']og:audio(?::url|:secure_url)?["\'][^>]+content=["\']([^"\']+)["\']',
+                    r'<audio[^>]+src=["\']([^"\']+)["\']',
+                    r'<source[^>]+src=["\']([^"\']+\.(?:mp3|m4a|wav|ogg)(?:\?[^"\']*)?)["\']',
+                ):
+                    for m in re.findall(pat, html, re.I):
+                        aud_urls.append(urllib.parse.urljoin(base_url, m.strip()))
+
+                for pat in (
+                    r'<meta[^>]+(?:property|name)=["\'](?:og:image(?::url|:secure_url)?|twitter:image)["\'][^>]+content=["\']([^"\']+)["\']',
+                    r'<img[^>]+src=["\']([^"\']+\.(?:jpg|jpeg|png|webp)(?:\?[^"\']*)?)["\']',
+                ):
+                    for m in re.findall(pat, html, re.I):
+                        img_urls.append(urllib.parse.urljoin(base_url, m.strip()))
+
+                vid_urls = list(dict.fromkeys([u for u in vid_urls if u.startswith(("http://", "https://"))]))[:5]
+                aud_urls = list(dict.fromkeys([u for u in aud_urls if u.startswith(("http://", "https://"))]))[:5]
+                img_urls = list(dict.fromkeys([u for u in img_urls if u.startswith(("http://", "https://"))]))[:5]
+
+                if vid_urls or aud_urls or img_urls:
+                    formats = {"video": [], "audio": [], "image": []}
+                    for i, vu in enumerate(vid_urls):
+                        ext = (Path(urllib.parse.urlparse(vu).path).suffix.lstrip(".") or "mp4").lower()
+                        formats["video"].append({
+                            "id": f"web_v_{i}",
+                            "kind": "video",
+                            "formatId": "direct",
+                            "directUrl": vu,
+                            "label": f"Web Video {i+1}" if i else "Web Video",
+                            "ext": ext if len(ext) <= 5 else "mp4",
+                            "sizeBytes": None,
+                            "note": "Extracted from Page",
+                        })
+                    for i, au in enumerate(aud_urls):
+                        ext = (Path(urllib.parse.urlparse(au).path).suffix.lstrip(".") or "mp3").lower()
+                        formats["audio"].append({
+                            "id": f"web_a_{i}",
+                            "kind": "audio",
+                            "formatId": "direct",
+                            "directUrl": au,
+                            "label": f"Web Audio {i+1}" if i else "Web Audio",
+                            "ext": ext if len(ext) <= 5 else "mp3",
+                            "sizeBytes": None,
+                            "note": "Extracted from Page",
+                        })
+                    for i, iu in enumerate(img_urls):
+                        ext = (Path(urllib.parse.urlparse(iu).path).suffix.lstrip(".") or "jpg").lower()
+                        formats["image"].append({
+                            "id": f"web_i_{i}",
+                            "kind": "image",
+                            "formatId": "direct",
+                            "directUrl": iu,
+                            "label": "Page Cover Image" if i == 0 else f"Page Image {i+1}",
+                            "ext": ext if len(ext) <= 5 else "jpg",
+                            "sizeBytes": None,
+                            "note": "Original",
+                        })
+                    if vid_urls:
+                        PREVIEW_STREAM_CACHE[base_url] = (vid_urls[0], {"User-Agent": headers["User-Agent"]}, None)
+                    thumb = img_urls[0] if img_urls else None
+                    return {
+                        "url": base_url,
+                        "platform": platform or "Web",
+                        "title": page_title,
+                        "author": urllib.parse.urlparse(base_url).hostname or "Web",
+                        "duration": None,
+                        "thumbnail": thumb,
+                        "thumbnailProxy": f"/api/thumb?url={urllib.parse.quote(thumb, safe='')}" if thumb else None,
+                        "formats": formats,
+                        "isDirect": True,
+                    }
     except Exception:
         return None
     return None
