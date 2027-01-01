@@ -52,11 +52,26 @@
     </div>
   </div>
   <script>
-    setTimeout(function () {
-      var s = document.getElementById("appSplash");
-      if (s) s.classList.add("hide");
-      document.body.classList.remove("splash-active");
-    }, 1400);
+    try {
+      if (localStorage.getItem("codev_splash_seen_save") === "1") {
+        var ss = document.getElementById("appSplash");
+        if (ss) ss.style.display = "none";
+        document.body.classList.remove("splash-active");
+      } else {
+        localStorage.setItem("codev_splash_seen_save", "1");
+        setTimeout(function () {
+          var s = document.getElementById("appSplash");
+          if (s) s.classList.add("hide");
+          document.body.classList.remove("splash-active");
+        }, 1400);
+      }
+    } catch {
+      setTimeout(function () {
+        var s = document.getElementById("appSplash");
+        if (s) s.classList.add("hide");
+        document.body.classList.remove("splash-active");
+      }, 1400);
+    }
   </script>
 
   <div class="app-layout" id="appLayout">
