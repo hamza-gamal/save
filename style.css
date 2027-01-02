@@ -2157,3 +2157,38 @@ body[data-theme="light"] .auth-form input { background: #f8fafc; }
   color: #f4f4f5; font-size: 0.8rem; cursor: pointer;
 }
 @media (max-width: 600px) { .sp-vol { display: none; } }
+
+/* Signature CODEV Colliding Crimson Dual-Orb Loader */
+.codev-orb-pair.mini {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 14px;
+  vertical-align: middle;
+}
+.codev-orb-pair.mini .codev-orb {
+  position: absolute;
+  top: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+.codev-orb-pair.mini .orb-a {
+  left: 0;
+  background: #ef4444;
+  animation: codevSaveOrbA 0.8s ease-in-out infinite;
+}
+.codev-orb-pair.mini .orb-b {
+  right: 0;
+  background: #ffffff;
+  animation: codevSaveOrbB 0.8s ease-in-out infinite;
+}
+@keyframes codevSaveOrbA {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(14px); }
+}
+@keyframes codevSaveOrbB {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-14px); }
+}

@@ -1322,7 +1322,7 @@ class CodevSaveApp {
 
     this.inspectBtn.disabled = true;
     const origBtnHtml = this.inspectBtn.innerHTML;
-    this.inspectBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>`;
+    this.inspectBtn.innerHTML = `<span class="codev-orb-pair mini" aria-hidden="true"><span class="codev-orb orb-a"></span><span class="codev-orb orb-b"></span></span>`;
 
     try {
       const res = await fetch(`${base}/api/inspect`, {

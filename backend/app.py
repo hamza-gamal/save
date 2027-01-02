@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import socket
+import subprocess
 import tempfile
 import urllib.parse
 from pathlib import Path
@@ -187,10 +188,13 @@ def build_format_options(info: dict[str, Any], ffmpeg_available: bool, url: str)
         if not vcodec or vcodec == "none" or not height:
             continue
         ext = (f.get("ext") or "mp4").lower()
+        vcodec = (f.get("vcodec") or "").lower()
+        is_h264 = ("avc" in vcodec) or ("h264" in vcodec)
         has_audio = bool(f.get("acodec") and f.get("acodec") != "none")
         if not has_audio and not ffmpeg_available:
             continue
         score = (
+            200 if is_h264 else 0,
             10 if ext == "mp4" else 0,
             5 if has_audio else 0,
             float(f.get("fps") or 0),
@@ -694,22 +698,27 @@ async def download_media(
                 }
             ]
     else:
+        ffmpeg_dir = resolve_ffmpeg_location()
         if format_id and format_id != "best":
-            if resolve_ffmpeg_location():
+            if ffmpeg_dir:
                 opts["format"] = f"{format_id}+bestaudio[ext=m4a]/{format_id}+bestaudio/{format_id}/best"
                 opts["merge_output_format"] = "mp4"
             else:
                 opts["format"] = f"{format_id}/best[ext=mp4]/best"
         elif quality:
-            if resolve_ffmpeg_location():
-                opts["format"] = f"bestvideo[height<={quality}][ext=mp4]+bestaudio[ext=m4a]/best[height<={quality}]/best"
+            if ffmpeg_dir:
+                opts["format"] = f"bestvideo[vcodec^=avc1][height<={quality}]+bestaudio[ext=m4a]/bestvideo[height<={quality}][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<={quality}]+bestaudio/best[height<={quality}]/best"
                 opts["merge_output_format"] = "mp4"
             else:
                 opts["format"] = f"best[height<={quality}][ext=mp4]/best[height<={quality}]/best"
         else:
-            opts["format"] = "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best" if resolve_ffmpeg_location() else "best[ext=mp4]/best"
-            if resolve_ffmpeg_location():
+            if ffmpeg_dir:
+                opts["format"] = "bestvideo[vcodec^=avc1][ext=mp4]+bestaudio[ext=m4a]/bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best[ext=mp4]/best"
                 opts["merge_output_format"] = "mp4"
+            else:
+                opts["format"] = "best[ext=mp4]/best"
+        if ffmpeg_dir:
+            opts["ffmpeg_location"] = ffmpeg_dir
 
     try:
         with yt_dlp.YoutubeDL(opts) as ydl:
@@ -723,10 +732,37 @@ async def download_media(
             raise FileNotFoundError("No downloaded artifact created")
         final_file = max(files, key=os.path.getsize)
         real_ext = Path(final_file).suffix.lstrip(".") or ext
+
+        # Ensure downloaded video is WhatsApp / Mobile friendly (H.264 + AAC + faststart MP4)
+        if kind != "audio":
+            ff_loc = resolve_ffmpeg_location()
+            ffmpeg_exe = ff_loc if (ff_loc and os.path.isfile(ff_loc)) else (os.path.join(ff_loc, "ffmpeg.exe" if os.name == "nt" else "ffmpeg") if ff_loc else shutil.which("ffmpeg"))
+            if ffmpeg_exe and os.path.isfile(ffmpeg_exe):
+                probe = subprocess.run([ffmpeg_exe, "-i", final_file], capture_output=True, text=True)
+                info_txt = (probe.stderr or "").lower()
+                is_h264_stream = ("video: h264" in info_txt) or ("avc1" in info_txt)
+                is_aac_stream = ("audio: aac" in info_txt) or ("audio:" not in info_txt)
+                need_transcode = (not is_h264_stream) or (not is_aac_stream) or (real_ext.lower() != "mp4")
+                if need_transcode:
+                    compat_out = os.path.join(tmpdir, "whatsapp_ready.mp4")
+                    cmd = [
+                        ffmpeg_exe, "-y", "-i", final_file,
+                        "-c:v", "copy" if is_h264_stream else "libx264",
+                        *([] if is_h264_stream else ["-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p"]),
+                        "-c:a", "copy" if is_aac_stream else "aac",
+                        *([] if is_aac_stream else ["-b:a", "192k"]),
+                        "-movflags", "+faststart",
+                        compat_out,
+                    ]
+                    conv = subprocess.run(cmd, capture_output=True, timeout=240)
+                    if conv.returncode == 0 and os.path.isfile(compat_out) and os.path.getsize(compat_out) > 1024:
+                        final_file = compat_out
+                        real_ext = "mp4"
+
         return FileResponse(
             path=final_file,
             filename=safe_filename(title, real_ext),
-            media_type="application/octet-stream",
+            media_type="video/mp4" if real_ext.lower() == "mp4" else "application/octet-stream",
             background=BackgroundTask(shutil.rmtree, tmpdir, True),
         )
     except Exception as exc:
