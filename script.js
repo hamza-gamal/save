@@ -42,6 +42,10 @@ const CODEVSAVE_I18N = {
     localOnly: "Saved locally",
     syncedCloud: "Synced to cloud",
     settings: "Settings",
+    playbackSpeed: "Playback speed",
+    loopLabel: "Loop",
+    onLabel: "On",
+    offLabel: "Off",
     settingsSubtitle: "Configure CodevSave language, quality defaults, and backend server.",
     settingsAppearance: "Appearance",
     language: "Language",
@@ -168,6 +172,10 @@ const CODEVSAVE_I18N = {
     localOnly: "محفوظ محليًا",
     syncedCloud: "متزامن سحابيًا",
     settings: "الإعدادات",
+    playbackSpeed: "سرعة التشغيل",
+    loopLabel: "تكرار",
+    onLabel: "مفعّل",
+    offLabel: "إيقاف",
     settingsSubtitle: "تحكم في لغة CodevSave وجودة التحميل واتصال السيرفر.",
     settingsAppearance: "المظهر",
     language: "اللغة",
@@ -2844,6 +2852,10 @@ CodevSaveApp.prototype.initCustomPlayer = function () {
   const dlBtn = document.getElementById("spDownloadBtn");
   const fsBtn = document.getElementById("spFsBtn");
   if (!modal || !video) return;
+  const speedTitle = settingsMenu?.querySelector(".sp-menu-head");
+  const loopLabel = loopBtn?.querySelector("span");
+  if (speedTitle) speedTitle.textContent = this.t("playbackSpeed");
+  if (loopLabel) loopLabel.textContent = this.t("loopLabel");
 
   const fmt = s => {
     if (!Number.isFinite(s)) return "0:00";
@@ -2887,7 +2899,8 @@ CodevSaveApp.prototype.initCustomPlayer = function () {
   });
   loopBtn?.addEventListener("click", () => {
     video.loop = !video.loop;
-    if (loopState) loopState.textContent = video.loop ? "On" : "Off";
+    if (loopState) loopState.textContent = this.t(video.loop ? "onLabel" : "offLabel");
+    loopBtn.setAttribute("aria-pressed", String(video.loop));
   });
   pipBtn?.addEventListener("click", () => {
     if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
@@ -2927,6 +2940,10 @@ CodevSaveApp.prototype.openMediaPlayer = function (media) {
   const modal = document.getElementById("savePlayerModal");
   const video = document.getElementById("savePlayerVideo");
   const titleEl = document.getElementById("savePlayerTitle");
+  const speedRow = document.getElementById("spSpeedRow");
+  const loopState = document.getElementById("spLoopState");
+  const settingsMenu = document.getElementById("spSettingsMenu");
+  const settingsBtn = document.getElementById("spSettingsBtn");
   if (!modal || !video) return;
   this._spMedia = media;
   if (titleEl) titleEl.textContent = media.title || media.url || "Media Player";
@@ -2937,6 +2954,17 @@ CodevSaveApp.prototype.openMediaPlayer = function (media) {
     this.showToast(this.t("serverOffline"));
     return;
   }
+  video.playbackRate = 1;
+  video.loop = false;
+  if (speedRow) {
+    speedRow.querySelectorAll("[data-speed]").forEach(button => {
+      button.classList.toggle("active", Number(button.dataset.speed) === 1);
+    });
+  }
+  if (loopState) loopState.textContent = this.t("offLabel");
+  document.getElementById("spLoopBtn")?.setAttribute("aria-pressed", "false");
+  if (settingsMenu) settingsMenu.hidden = true;
+  settingsBtn?.setAttribute("aria-expanded", "false");
   video.src = srcUrl;
   modal.hidden = false;
   video.play().catch(() => {});

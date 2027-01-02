@@ -52,26 +52,11 @@
     </div>
   </div>
   <script>
-    try {
-      if (localStorage.getItem("codev_splash_seen_save") === "1") {
-        var ss = document.getElementById("appSplash");
-        if (ss) ss.style.display = "none";
-        document.body.classList.remove("splash-active");
-      } else {
-        localStorage.setItem("codev_splash_seen_save", "1");
-        setTimeout(function () {
-          var s = document.getElementById("appSplash");
-          if (s) s.classList.add("hide");
-          document.body.classList.remove("splash-active");
-        }, 1400);
-      }
-    } catch {
-      setTimeout(function () {
-        var s = document.getElementById("appSplash");
-        if (s) s.classList.add("hide");
-        document.body.classList.remove("splash-active");
-      }, 1400);
-    }
+    setTimeout(function () {
+      var s = document.getElementById("appSplash");
+      if (s) s.classList.add("hide");
+      document.body.classList.remove("splash-active");
+    }, 950);
   </script>
 
   <div class="app-layout" id="appLayout">
@@ -723,6 +708,7 @@
                   <div class="sp-menu-head">Speed</div>
                   <div class="sp-speed-row" id="spSpeedRow">
                     <button type="button" data-speed="0.5">0.5x</button>
+                    <button type="button" data-speed="0.75">0.75x</button>
                     <button type="button" data-speed="1" class="active">1x</button>
                     <button type="button" data-speed="1.25">1.25x</button>
                     <button type="button" data-speed="1.5">1.5x</button>
@@ -744,6 +730,6 @@
   <!-- Floating Toast + Undo Bar -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="script.js?v=16"></script>
+  <script src="script.js?v=17"></script>
 </body>
 </html>
